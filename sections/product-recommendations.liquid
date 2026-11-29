@@ -1,0 +1,84 @@
+<section class="pdp-related-section container section-padded fade-up" style="margin-top: 40px; margin-bottom: 60px;">
+  <div class="pdp-related-header">
+    <h2 class="pdp-section-heading" style="margin-bottom: 0;">{{ section.settings.title | default: 'Related Products' }}</h2>
+    <div class="pdp-slider-nav">
+      <button type="button" class="pdp-slider-arrow" id="relatedPrevBtn" aria-label="Previous products">
+        {% render 'icon-svg', icon: 'chevron-left' %}
+      </button>
+      <button type="button" class="pdp-slider-arrow" id="relatedNextBtn" aria-label="Next products">
+        {% render 'icon-svg', icon: 'chevron-right' %}
+      </button>
+    </div>
+  </div>
+
+  <div class="pdp-related-track-wrap">
+    <div class="pdp-related-track" id="relatedTrack">
+      {%- if recommendations.performed and recommendations.products_count > 0 -%}
+        {%- for product in recommendations.products -%}
+          <div class="pdp-related-item">
+            {% render 'product-card', product: product %}
+          </div>
+        {%- endfor -%}
+      {%- else -%}
+        <div class="product-recommendations" data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ section.settings.products_to_show }}">
+          {%- comment -%} Loaded asynchronously via JS {%- endcomment -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const recContainer = document.querySelector('.product-recommendations');
+    const track = document.getElementById('relatedTrack');
+    const prevBtn = document.getElementById('relatedPrevBtn');
+    const nextBtn = document.getElementById('relatedNextBtn');
+
+    if (recContainer) {
+      fetch(recContainer.dataset.url)
+        .then(response => response.text())
+        .then(text => {
+          const html = document.createElement('div');
+          html.innerHTML = text;
+          const recTrack = html.querySelector('.pdp-related-track');
+          if (recTrack && recTrack.innerHTML.trim().length) {
+            track.innerHTML = recTrack.innerHTML;
+          }
+        })
+        .catch(e => console.error(e));
+    }
+
+    if (track && prevBtn && nextBtn) {
+      prevBtn.addEventListener('click', () => {
+        track.scrollBy({ left: -320, behavior: 'smooth' });
+      });
+      nextBtn.addEventListener('click', () => {
+        track.scrollBy({ left: 320, behavior: 'smooth' });
+      });
+    }
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Related Products",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "Related Products"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Maximum products to show",
+      "min": 4,
+      "max": 12,
+      "step": 1,
+      "default": 8
+    }
+  ]
+}
+{% endschema %}

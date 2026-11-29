@@ -1,0 +1,129 @@
+<div class="account-dashboard container section-padded">
+  
+  {%- comment -%} DASHBOARD HEADER / PROFILE BANNER {%- endcomment -%}
+  <div class="account-header">
+    <div class="account-header__user">
+      <div class="account-avatar">
+        {{ customer.first_name | slice: 0 | upcase | default: 'U' }}
+      </div>
+      <div>
+        <h1 class="account-title">Hello, {{ customer.first_name | default: 'Customer' }}</h1>
+        <p class="account-subtitle">{{ customer.email }}</p>
+      </div>
+    </div>
+    
+    <div class="account-header__actions">
+      <a href="{{ routes.all_products_collection_url }}" class="account-btn account-btn--primary">
+        Shop Now
+      </a>
+      <a href="{{ routes.account_logout_url }}" class="account-btn account-btn--secondary">
+        {{ 'customer.logout' | t }}
+      </a>
+    </div>
+  </div>
+
+  {%- comment -%} DASHBOARD GRID {%- endcomment -%}
+  <div class="account-grid">
+    
+    {%- comment -%} LEFT COLUMN: ORDER HISTORY {%- endcomment -%}
+    <div class="account-main">
+      <div class="account-card">
+        <div class="account-card__header">
+          <h2 class="account-card__title">{{ 'customer.orders' | t }}</h2>
+          <span class="account-badge">{{ customer.orders_count }} Total</span>
+        </div>
+
+        <div class="account-card__body">
+          {%- if customer.orders.size > 0 -%}
+            <div class="account-orders-list">
+              {%- for order in customer.orders -%}
+                <div class="account-order-item">
+                  <div class="account-order-item__info">
+                    <div class="account-order-item__id">
+                      <a href="{{ order.customer_url }}">Order {{ order.name }}</a>
+                    </div>
+                    <div class="account-order-item__date">{{ order.created_at | date: "%b %d, %Y" }}</div>
+                  </div>
+
+                  <div class="account-order-item__status">
+                    <span class="status-pill status-pill--{{ order.fulfillment_status | default: 'unfulfilled' }}">
+                      {{ order.fulfillment_status_label }}
+                    </span>
+                  </div>
+
+                  <div class="account-order-item__total">
+                    {% render 'dirham-symbol' %} {{ order.total_price | money_without_currency | remove: '.00' }}
+                  </div>
+
+                  <div class="account-order-item__action">
+                    <a href="{{ order.customer_url }}" class="account-btn account-btn--outline">
+                      View Details
+                    </a>
+                  </div>
+                </div>
+              {%- endfor -%}
+            </div>
+          {%- else -%}
+            <div class="account-empty-state">
+              <div class="account-empty-icon">
+                {% render 'icon-svg', icon: 'cart' %}
+              </div>
+              <h3 class="account-empty-title">Ready to shop?</h3>
+              <p class="account-empty-desc">You haven't placed any orders yet. Explore our latest electronics and accessories.</p>
+              <a href="{{ routes.all_products_collection_url }}" class="account-btn account-btn--primary">
+                Explore Products
+              </a>
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+
+    {%- comment -%} RIGHT COLUMN: PROFILE & ADDRESS {%- endcomment -%}
+    <div class="account-sidebar">
+      <div class="account-card">
+        <div class="account-card__header">
+          <h2 class="account-card__title">Primary Address</h2>
+        </div>
+        <div class="account-card__body">
+          {%- if customer.default_address -%}
+            <div class="account-address-box">
+              <p class="account-address-name">{{ customer.default_address.name }}</p>
+              <p class="account-address-text">
+                {{ customer.default_address.address1 }}<br>
+                {%- if customer.default_address.address2 != blank -%}{{ customer.default_address.address2 }}<br>{%- endif -%}
+                {{ customer.default_address.city }}, {{ customer.default_address.country }}<br>
+                {%- if customer.default_address.phone != blank -%}Phone: {{ customer.default_address.phone }}{%- endif -%}
+              </p>
+            </div>
+          {%- else -%}
+            <p style="color: var(--gray-500); font-size: 0.9rem; margin-bottom: 16px;">No default address set.</p>
+          {%- endif -%}
+
+          <a href="{{ routes.account_addresses_url }}" class="account-btn account-btn--outline" style="width: 100%; margin-top: 12px;">
+            Manage Addresses ({{ customer.addresses_count }})
+          </a>
+        </div>
+      </div>
+
+      <div class="account-card" style="margin-top: 20px;">
+        <div class="account-card__header">
+          <h2 class="account-card__title">Need Assistance?</h2>
+        </div>
+        <div class="account-card__body" style="font-size: 0.88rem; color: var(--gray-600); line-height: 1.5;">
+          <p>Our 24/7 customer support team is always available to help with tracking and inquiries.</p>
+          <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px;">
+            <a href="mailto:{{ shop.email }}" style="font-weight: 700; color: var(--navy);">Email Support</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Account Dashboard"
+}
+{% endschema %}

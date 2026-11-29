@@ -1,0 +1,212 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "hero-carousel",
+      "blocks": {
+        "slide_1": {
+          "type": "slide",
+          "settings": {
+            "link": ""
+          }
+        },
+        "slide_2": {
+          "type": "slide",
+          "settings": {
+            "link": ""
+          }
+        },
+        "slide_3": {
+          "type": "slide",
+          "settings": {
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "slide_1",
+        "slide_2",
+        "slide_3"
+      ],
+      "settings": {
+        "autoplay": true,
+        "autoplay_interval": 4
+      }
+    },
+    "category": {
+      "type": "category-thumbnails",
+      "blocks": {
+        "cat_1": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/20000_mah_power_bank_png.png",
+            "label": "Power Banks",
+            "link": ""
+          }
+        },
+        "cat_2": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/car_holder_png.png",
+            "label": "Car Chargers",
+            "link": ""
+          }
+        },
+        "cat_3": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/adapter_png.png",
+            "label": "Wall Chargers",
+            "link": ""
+          }
+        },
+        "cat_4": {
+          "type": "category",
+          "settings": {
+            "label": "Cables",
+            "link": ""
+          }
+        },
+        "cat_5": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/earphone_black_png.png",
+            "label": "Earphones",
+            "link": ""
+          }
+        },
+        "cat_6": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/2_in_1_magnetic_holder_png.png",
+            "label": "Holders",
+            "link": ""
+          }
+        },
+        "cat_7": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/screen_card_png.png",
+            "label": "Screen Protectors",
+            "link": ""
+          }
+        },
+        "cat_8": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/stylus_pen_png.png",
+            "label": "Stylus Pens",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "cat_1",
+        "cat_2",
+        "cat_3",
+        "cat_4",
+        "cat_5",
+        "cat_6",
+        "cat_7",
+        "cat_8"
+      ],
+      "settings": {}
+    },
+    "featured": {
+      "type": "featured-collection",
+      "settings": {
+        "title": "Recommended For You",
+        "subtitle": "Based on your recent activity",
+        "collection": "",
+        "products_to_show": 8
+      }
+    },
+    "all_products": {
+      "type": "collection-grid",
+      "settings": {
+        "title": "All Eco Woltt Products",
+        "subtitle": "Official curated accessories collection",
+        "collection": "",
+        "max_products": 12
+      }
+    },
+    "bottom_banners": {
+      "type": "bottom-banners",
+      "blocks": {
+        "banner_1": {
+          "type": "banner",
+          "settings": {
+            "link": ""
+          }
+        },
+        "banner_2": {
+          "type": "banner",
+          "settings": {
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "banner_1",
+        "banner_2"
+      ],
+      "settings": {}
+    },
+    "marquee": {
+      "type": "marquee-banner",
+      "blocks": {
+        "item_1": {
+          "type": "item",
+          "settings": {
+            "icon": "check",
+            "text": "Free Express Shipping Across UAE"
+          }
+        },
+        "item_2": {
+          "type": "item",
+          "settings": {
+            "icon": "check",
+            "text": "100% Encrypted & Secure Checkout"
+          }
+        },
+        "item_3": {
+          "type": "item",
+          "settings": {
+            "icon": "check",
+            "text": "7-Day Easy Hassle-Free Returns"
+          }
+        },
+        "item_4": {
+          "type": "item",
+          "settings": {
+            "icon": "check",
+            "text": "24/7 Customer Support Service"
+          }
+        }
+      },
+      "block_order": [
+        "item_1",
+        "item_2",
+        "item_3",
+        "item_4"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "hero",
+    "category",
+    "featured",
+    "all_products",
+    "bottom_banners",
+    "marquee"
+  ]
+}

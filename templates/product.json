@@ -1,0 +1,26 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "settings": {
+        "show_vendor": false,
+        "trust_1": "Secure Checkout",
+        "trust_2": "Free Fast Shipping",
+        "trust_3": "30-Day Money-Back Guarantee",
+        "reviews_heading": "Customer Reviews",
+        "faq_heading": "Frequently Asked Questions"
+      }
+    },
+    "recommendations": {
+      "type": "product-recommendations",
+      "settings": {
+        "title": "Related Products",
+        "products_to_show": 8
+      }
+    }
+  },
+  "order": [
+    "main",
+    "recommendations"
+  ]
+}

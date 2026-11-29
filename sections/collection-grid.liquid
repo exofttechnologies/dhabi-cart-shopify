@@ -1,0 +1,375 @@
+<section class="products-section container section-padded fade-up">
+  <div class="section-header">
+    <div>
+      <h2 class="section-header__title">{{ section.settings.title | default: 'All Eco Woltt Products' }}</h2>
+      {%- if section.settings.subtitle != blank -%}
+        <div class="section-header__subtitle">{{ section.settings.subtitle }}</div>
+      {%- endif -%}
+    </div>
+    {%- if section.settings.collection != blank -%}
+      <a href="{{ section.settings.collection.url }}" class="section-header__link">
+        {{ 'general.view_all' | t | default: 'View all' }}
+        {% render 'icon-svg', icon: 'chevron-right' %}
+      </a>
+    {%- endif -%}
+  </div>
+
+  <div class="products-grid">
+    {%- assign target_collection = section.settings.collection -%}
+    {%- if target_collection != blank and target_collection.products_count > 0 -%}
+      {%- for product in target_collection.products limit: section.settings.max_products -%}
+        {% render 'product-card', product: product %}
+      {%- endfor -%}
+    {%- elsif collections.all.products_count > 0 -%}
+      {%- for product in collections.all.products limit: section.settings.max_products -%}
+        {% render 'product-card', product: product %}
+      {%- endfor -%}
+    {%- else -%}
+      {%- comment -%} Exact 8-Product High-Fidelity Mockup Grid {%- endcomment -%}
+
+      <!-- Product 1 -->
+      <div class="product-card">
+        <div class="product-card__header">
+          <div class="product-card__badge">-25%</div>
+          <div class="product-card__header-actions">
+            <button type="button" class="product-card__action-btn" aria-label="Compare">
+              {% render 'icon-svg', icon: 'compare' %}
+            </button>
+            <button type="button" class="product-card__wish" aria-label="Add to wishlist">
+              {% render 'icon-svg', icon: 'heart' %}
+            </button>
+          </div>
+        </div>
+        <div class="product-card__img">
+          <img src="https://images.unsplash.com/photo-1609592424385-a7ba164c8d5c?w=300&auto=format&fit=crop&q=80" alt="Power Bank Wpb-550" loading="lazy">
+        </div>
+        <div class="product-card__info">
+          <div class="product-card__title">Power Bank Wpb-550 20000mAh 22.5W PD Fast Charging</div>
+          <div class="product-card__rating">
+            <div class="product-card__stars">
+              {% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}
+            </div>
+            <span class="product-card__reviews">(104)</span>
+          </div>
+          <div class="product-card__price">
+            <div class="product-card__price-now"><span class="currency">AED</span> 119</div>
+            <div class="product-card__price-was">AED 159</div>
+          </div>
+          <div class="product-card__savings">You save AED 40</div>
+          <div class="product-card__atc">
+            <button type="button" class="btn-atc btn-atc--primary">
+              {% render 'icon-svg', icon: 'cart' %}
+              Add to Cart
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product 2 -->
+      <div class="product-card">
+        <div class="product-card__header">
+          <div class="product-card__badge">-34%</div>
+          <div class="product-card__header-actions">
+            <button type="button" class="product-card__action-btn" aria-label="Compare">
+              {% render 'icon-svg', icon: 'compare' %}
+            </button>
+            <button type="button" class="product-card__wish" aria-label="Add to wishlist">
+              {% render 'icon-svg', icon: 'heart' %}
+            </button>
+          </div>
+        </div>
+        <div class="product-card__img">
+          <img src="https://images.unsplash.com/photo-1586953208448-b95a79798f07?w=300&auto=format&fit=crop&q=80" alt="2in1 Magnetic Car Holder" loading="lazy">
+        </div>
+        <div class="product-card__info">
+          <div class="product-card__title">2in1 Magnetic Car Holder Wch-502 Dashboard + Air Vent</div>
+          <div class="product-card__rating">
+            <div class="product-card__stars">
+              {% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}
+            </div>
+            <span class="product-card__reviews">(81)</span>
+          </div>
+          <div class="product-card__price">
+            <div class="product-card__price-now"><span class="currency">AED</span> 49</div>
+            <div class="product-card__price-was">AED 75</div>
+          </div>
+          <div class="product-card__savings">You save AED 26</div>
+          <div class="product-card__atc">
+            <button type="button" class="btn-atc btn-atc--primary">
+              {% render 'icon-svg', icon: 'cart' %}
+              Add to Cart
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product 3 -->
+      <div class="product-card">
+        <div class="product-card__header">
+          <div class="product-card__badge">-37%</div>
+          <div class="product-card__header-actions">
+            <button type="button" class="product-card__action-btn" aria-label="Compare">
+              {% render 'icon-svg', icon: 'compare' %}
+            </button>
+            <button type="button" class="product-card__wish" aria-label="Add to wishlist">
+              {% render 'icon-svg', icon: 'heart' %}
+            </button>
+          </div>
+        </div>
+        <div class="product-card__img">
+          <img src="https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=300&auto=format&fit=crop&q=80" alt="Car Adapter Wca-300" loading="lazy">
+        </div>
+        <div class="product-card__info">
+          <div class="product-card__title">Car Adapter Wca-300 45W Fast Charger USB-C + USB-A</div>
+          <div class="product-card__rating">
+            <div class="product-card__stars">
+              {% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}
+            </div>
+            <span class="product-card__reviews">(68)</span>
+          </div>
+          <div class="product-card__price">
+            <div class="product-card__price-now"><span class="currency">AED</span> 49</div>
+            <div class="product-card__price-was">AED 79</div>
+          </div>
+          <div class="product-card__savings">You save AED 30</div>
+          <div class="product-card__atc">
+            <button type="button" class="btn-atc btn-atc--primary">
+              {% render 'icon-svg', icon: 'cart' %}
+              Add to Cart
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product 4 -->
+      <div class="product-card">
+        <div class="product-card__header">
+          <div class="product-card__badge">-33%</div>
+          <div class="product-card__header-actions">
+            <button type="button" class="product-card__action-btn" aria-label="Compare">
+              {% render 'icon-svg', icon: 'compare' %}
+            </button>
+            <button type="button" class="product-card__wish" aria-label="Add to wishlist">
+              {% render 'icon-svg', icon: 'heart' %}
+            </button>
+          </div>
+        </div>
+        <div class="product-card__img">
+          <img src="https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=300&auto=format&fit=crop&q=80" alt="Universal Car Holder Wch-500" loading="lazy">
+        </div>
+        <div class="product-card__info">
+          <div class="product-card__title">Universal Car Holder Wch-500 Air Vent Mount</div>
+          <div class="product-card__rating">
+            <div class="product-card__stars">
+              {% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}
+            </div>
+            <span class="product-card__reviews">(62)</span>
+          </div>
+          <div class="product-card__price">
+            <div class="product-card__price-now"><span class="currency">AED</span> 39</div>
+            <div class="product-card__price-was">AED 59</div>
+          </div>
+          <div class="product-card__savings">You save AED 20</div>
+          <div class="product-card__atc">
+            <button type="button" class="btn-atc btn-atc--primary">
+              {% render 'icon-svg', icon: 'cart' %}
+              Add to Cart
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product 5 -->
+      <div class="product-card">
+        <div class="product-card__header">
+          <div class="product-card__badge">-33%</div>
+          <div class="product-card__header-actions">
+            <button type="button" class="product-card__action-btn" aria-label="Compare">
+              {% render 'icon-svg', icon: 'compare' %}
+            </button>
+            <button type="button" class="product-card__wish" aria-label="Add to wishlist">
+              {% render 'icon-svg', icon: 'heart' %}
+            </button>
+          </div>
+        </div>
+        <div class="product-card__img">
+          <img src="https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=300&auto=format&fit=crop&q=80" alt="Screen Protector Wsg-601" loading="lazy">
+        </div>
+        <div class="product-card__info">
+          <div class="product-card__title">Screen Protector Wsg-601 Diamond Cut Edge Anti...</div>
+          <div class="product-card__rating">
+            <div class="product-card__stars">
+              {% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}
+            </div>
+            <span class="product-card__reviews">(45)</span>
+          </div>
+          <div class="product-card__price">
+            <div class="product-card__price-now"><span class="currency">AED</span> 29</div>
+            <div class="product-card__price-was">AED 45</div>
+          </div>
+          <div class="product-card__savings">You save AED 16</div>
+          <div class="product-card__atc">
+            <button type="button" class="btn-atc btn-atc--primary">
+              {% render 'icon-svg', icon: 'cart' %}
+              Add to Cart
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product 6 -->
+      <div class="product-card">
+        <div class="product-card__header">
+          <div class="product-card__badge">-30%</div>
+          <div class="product-card__header-actions">
+            <button type="button" class="product-card__action-btn" aria-label="Compare">
+              {% render 'icon-svg', icon: 'compare' %}
+            </button>
+            <button type="button" class="product-card__wish" aria-label="Add to wishlist">
+              {% render 'icon-svg', icon: 'heart' %}
+            </button>
+          </div>
+        </div>
+        <div class="product-card__img">
+          <img src="https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=300&auto=format&fit=crop&q=80" alt="Wired Earphone 3.5mm" loading="lazy">
+        </div>
+        <div class="product-card__info">
+          <div class="product-card__title">Wired Earphone 3.5mm with Mic & Volume Control...</div>
+          <div class="product-card__rating">
+            <div class="product-card__stars">
+              {% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}
+            </div>
+            <span class="product-card__reviews">(87)</span>
+          </div>
+          <div class="product-card__price">
+            <div class="product-card__price-now"><span class="currency">AED</span> 25</div>
+            <div class="product-card__price-was">AED 35</div>
+          </div>
+          <div class="product-card__savings">You save AED 10</div>
+          <div class="product-card__atc">
+            <button type="button" class="btn-atc btn-atc--primary">
+              {% render 'icon-svg', icon: 'cart' %}
+              Add to Cart
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product 7 -->
+      <div class="product-card">
+        <div class="product-card__header">
+          <div class="product-card__badge">-28%</div>
+          <div class="product-card__header-actions">
+            <button type="button" class="product-card__action-btn" aria-label="Compare">
+              {% render 'icon-svg', icon: 'compare' %}
+            </button>
+            <button type="button" class="product-card__wish" aria-label="Add to wishlist">
+              {% render 'icon-svg', icon: 'heart' %}
+            </button>
+          </div>
+        </div>
+        <div class="product-card__img">
+          <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&auto=format&fit=crop&q=80" alt="USB-C Wired Earphone" loading="lazy">
+        </div>
+        <div class="product-card__info">
+          <div class="product-card__title">USB-C Wired Earphone Deep Bass In-Ear with Mic...</div>
+          <div class="product-card__rating">
+            <div class="product-card__stars">
+              {% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}
+            </div>
+            <span class="product-card__reviews">(76)</span>
+          </div>
+          <div class="product-card__price">
+            <div class="product-card__price-now"><span class="currency">AED</span> 35</div>
+            <div class="product-card__price-was">AED 49</div>
+          </div>
+          <div class="product-card__savings">You save AED 14</div>
+          <div class="product-card__atc">
+            <button type="button" class="btn-atc btn-atc--primary">
+              {% render 'icon-svg', icon: 'cart' %}
+              Add to Cart
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product 8 -->
+      <div class="product-card">
+        <div class="product-card__header">
+          <div class="product-card__badge">-28%</div>
+          <div class="product-card__header-actions">
+            <button type="button" class="product-card__action-btn" aria-label="Compare">
+              {% render 'icon-svg', icon: 'compare' %}
+            </button>
+            <button type="button" class="product-card__wish" aria-label="Add to wishlist">
+              {% render 'icon-svg', icon: 'heart' %}
+            </button>
+          </div>
+        </div>
+        <div class="product-card__img">
+          <img src="https://images.unsplash.com/photo-1586953208448-b95a79798f07?w=300&auto=format&fit=crop&q=80" alt="Magnetic Car Holder Wch-504" loading="lazy">
+        </div>
+        <div class="product-card__info">
+          <div class="product-card__title">Magnetic Car Holder Wch-504 360° Vacuum...</div>
+          <div class="product-card__rating">
+            <div class="product-card__stars">
+              {% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}{% render 'icon-svg', icon: 'star' %}
+            </div>
+            <span class="product-card__reviews">(94)</span>
+          </div>
+          <div class="product-card__price">
+            <div class="product-card__price-now"><span class="currency">AED</span> 59</div>
+            <div class="product-card__price-was">AED 82</div>
+          </div>
+          <div class="product-card__savings">You save AED 23</div>
+          <div class="product-card__atc">
+            <button type="button" class="btn-atc btn-atc--primary">
+              {% render 'icon-svg', icon: 'cart' %}
+              Add to Cart
+            </button>
+          </div>
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Collection Grid",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "All Eco Woltt Products"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subheading",
+      "default": "Official curated accessories collection"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "max_products",
+      "label": "Maximum products to show",
+      "min": 4,
+      "max": 24,
+      "step": 4,
+      "default": 12
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection Grid"
+    }
+  ]
+}
+{% endschema %}
+

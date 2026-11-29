@@ -1,0 +1,348 @@
+{%- assign current_variant = product.selected_or_first_available_variant -%}
+
+<section class="pdp-container container section-padded">
+  
+  {%- comment -%} BREADCRUMBS {%- endcomment -%}
+  <nav class="pdp-breadcrumbs" aria-label="Breadcrumbs">
+    <a href="{{ routes.root_url }}">Home</a>
+    <span class="pdp-bc-sep">›</span>
+    {%- if collection -%}
+      <a href="{{ collection.url }}">{{ collection.title }}</a>
+      <span class="pdp-bc-sep">›</span>
+    {%- endif -%}
+    <span class="pdp-bc-current">{{ product.title }}</span>
+  </nav>
+
+  {%- comment -%} MAIN PRODUCT HERO (2-COLUMN) {%- endcomment -%}
+  <div class="pdp-hero-grid">
+    
+    {%- comment -%} LEFT COLUMN: GALLERY {%- endcomment -%}
+    <div class="pdp-gallery-wrap">
+      <div class="pdp-main-image-card">
+        <button class="pdp-wish-btn" aria-label="Add to wishlist">
+          {% render 'icon-svg', icon: 'heart' %}
+        </button>
+        {%- if product.featured_image != blank -%}
+          <img 
+            id="mainProductImg" 
+            src="{{ product.featured_image | image_url: width: 1000 }}" 
+            alt="{{ product.featured_image.alt | default: product.title | escape }}" 
+            width="{{ product.featured_image.width | default: 800 }}" 
+            height="{{ product.featured_image.height | default: 800 }}"
+          >
+        {%- else -%}
+          <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--gray-400); min-height: 280px;">
+            {% render 'icon-svg', icon: 'cart' %}
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="pdp-thumbs-row">
+        {%- if product.images.size > 1 -%}
+          {%- for image in product.images limit: 4 -%}
+            <button type="button" class="pdp-thumb-item {% if forloop.first %}is-active{% endif %}" data-img="{{ image | image_url: width: 1000 }}" aria-label="View product image {{ forloop.index }}">
+              <img src="{{ image | image_url: width: 200 }}" alt="{{ image.alt | escape }}" loading="lazy" width="80" height="80">
+            </button>
+          {%- endfor -%}
+        {%- elsif product.featured_image != blank -%}
+          <button type="button" class="pdp-thumb-item is-active" data-img="{{ product.featured_image | image_url: width: 1000 }}" aria-label="View product angle 1">
+            <img src="{{ product.featured_image | image_url: width: 200 }}" alt="{{ product.title | escape }}" loading="lazy" width="80" height="80">
+          </button>
+          <button type="button" class="pdp-thumb-item" data-img="{{ product.featured_image | image_url: width: 1000 }}" aria-label="View product angle 2">
+            <img src="{{ product.featured_image | image_url: width: 200 }}" alt="{{ product.title | escape }}" loading="lazy" width="80" height="80">
+          </button>
+          <button type="button" class="pdp-thumb-item" data-img="{{ product.featured_image | image_url: width: 1000 }}" aria-label="View product angle 3">
+            <img src="{{ product.featured_image | image_url: width: 200 }}" alt="{{ product.title | escape }}" loading="lazy" width="80" height="80">
+          </button>
+          <button type="button" class="pdp-thumb-item" data-img="{{ product.featured_image | image_url: width: 1000 }}" aria-label="View product angle 4">
+            <img src="{{ product.featured_image | image_url: width: 200 }}" alt="{{ product.title | escape }}" loading="lazy" width="80" height="80">
+          </button>
+        {%- else -%}
+          {%- for i in (1..4) -%}
+            <button type="button" class="pdp-thumb-item {% if forloop.first %}is-active{% endif %}" aria-label="View product image {{ i }}">
+              <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--gray-400);">
+                {% render 'icon-svg', icon: 'cart' %}
+              </div>
+            </button>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+    </div>
+
+    {%- comment -%} RIGHT COLUMN: PRODUCT INFO & BUY BOX {%- endcomment -%}
+    <div class="pdp-info-wrap">
+      
+      {%- if section.settings.show_vendor and product.vendor != blank -%}
+        <div class="pdp-vendor-tag">{{ product.vendor }}</div>
+      {%- endif -%}
+
+      <h1 class="pdp-product-title">{{ product.title }}</h1>
+
+      {%- comment -%} PRICE BLOCK {%- endcomment -%}
+      <div class="pdp-pricing-block">
+        {%- if current_variant.compare_at_price > current_variant.price -%}
+          <span class="pdp-price-compare" id="pdpPriceWas">
+            {% render 'dirham-symbol' %} {{ current_variant.compare_at_price | money_without_currency | remove: '.00' }}
+          </span>
+        {%- endif -%}
+        
+        <div class="pdp-price-current-wrap">
+          <span class="pdp-price-current" id="pdpPriceNow">
+            {% render 'dirham-symbol' %} {{ current_variant.price | money_without_currency | remove: '.00' }}
+          </span>
+          
+          {%- if current_variant.compare_at_price > current_variant.price -%}
+            {%- assign diff_price = current_variant.compare_at_price | minus: current_variant.price -%}
+            {%- assign discount_percent = diff_price | times: 100.0 | divided_by: current_variant.compare_at_price | round -%}
+            <span class="pdp-savings-pill" id="pdpSavingsPill">
+              SAVE {% render 'dirham-symbol' %} {{ diff_price | money_without_currency | remove: '.00' }} | {{ discount_percent }}% OFF
+            </span>
+          {%- endif -%}
+        </div>
+      </div>
+
+      {%- comment -%} SHORT DESCRIPTION {%- endcomment -%}
+      <div class="pdp-short-desc">
+        {%- if product.description != blank -%}
+          {{ product.description | strip_html | truncatewords: 35 }}
+        {%- else -%}
+          High-performance charging technology that delivers optimal power and convenience for everyday use.
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} VARIANT SELECTOR {%- endcomment -%}
+      {%- unless product.has_only_default_variant -%}
+        <div class="pdp-variants-container">
+          {%- for option in product.options_with_values -%}
+            <div class="pdp-option-group">
+              <label class="pdp-option-label">{{ option.name }}: <span class="pdp-option-selected-val">{{ option.selected_value }}</span></label>
+              <div class="pdp-option-pills">
+                {%- for value in option.values -%}
+                  <button type="button" class="variant-pill {% if option.selected_value == value %}is-active{% endif %}" data-option-index="{{ forloop.parentloop.index }}" data-value="{{ value | escape }}">
+                    {{ value }}
+                  </button>
+                {%- endfor -%}
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
+      {%- endunless -%}
+
+      {%- comment -%} TRUST VALUE PROPS (3 BADGES) {%- endcomment -%}
+      <div class="pdp-trust-props">
+        <div class="pdp-trust-item">
+          <div class="pdp-trust-icon">
+            {% render 'icon-svg', icon: 'lock' %}
+          </div>
+          <span class="pdp-trust-text">{{ section.settings.trust_1 | default: 'Secure Checkout' }}</span>
+        </div>
+        <div class="pdp-trust-item">
+          <div class="pdp-trust-icon">
+            {% render 'icon-svg', icon: 'truck' %}
+          </div>
+          <span class="pdp-trust-text">{{ section.settings.trust_2 | default: 'Free Fast Shipping' }}</span>
+        </div>
+        <div class="pdp-trust-item">
+          <div class="pdp-trust-icon">
+            {% render 'icon-svg', icon: 'shield' %}
+          </div>
+          <span class="pdp-trust-text">{{ section.settings.trust_3 | default: '30-Day Money-Back Guarantee' }}</span>
+        </div>
+      </div>
+
+      {%- comment -%} ACTION BUTTONS {%- endcomment -%}
+      <form action="{{ routes.cart_add_url }}" method="post" id="addToCartForm" class="pdp-actions-form">
+        <input type="hidden" name="id" id="productVariantId" value="{{ current_variant.id }}">
+        <input type="hidden" name="quantity" value="1" id="productQuantity">
+        
+        <button type="button" class="pdp-btn pdp-btn-cart" id="addToCartBtn" {% unless current_variant.available %}disabled{% endunless %}>
+          {% if current_variant.available %}
+            Add to Cart
+          {% else %}
+            {{ 'products.sold_out' | t }}
+          {% endif %}
+        </button>
+
+        {% if current_variant.available %}
+          <button type="submit" name="checkout" class="pdp-btn pdp-btn-buy" id="buyNowBtn">
+            Buy Now
+          </button>
+        {% endif %}
+      </form>
+
+    </div>
+  </div>
+
+  {%- comment -%} FREQUENTLY ASKED QUESTIONS (ACCORDION) {%- endcomment -%}
+  <div class="pdp-section-block">
+    <h2 class="pdp-section-heading">{{ section.settings.faq_heading | default: 'Frequently Asked Questions' }}</h2>
+
+    <div class="pdp-accordion-list">
+      
+      <div class="pdp-accordion-item is-open">
+        <button type="button" class="pdp-accordion-btn" aria-expanded="true">
+          <span>Shipping & Returns</span>
+          {% render 'icon-svg', icon: 'chevron-down' %}
+        </button>
+        <div class="pdp-accordion-content" style="display: block;">
+          <p>We provide free express shipping on all orders across the UAE. Returns are accepted within 30 days of delivery in original condition with full money-back guarantee.</p>
+        </div>
+      </div>
+
+      <div class="pdp-accordion-item">
+        <button type="button" class="pdp-accordion-btn" aria-expanded="false">
+          <span>Product Specifications</span>
+          {% render 'icon-svg', icon: 'chevron-down' %}
+        </button>
+        <div class="pdp-accordion-content">
+          {%- if product.description != blank -%}
+            {{ product.description }}
+          {%- else -%}
+            <table class="spec-table">
+              <tbody>
+                <tr><td>Brand</td><td>{{ product.vendor | default: shop.name }}</td></tr>
+                <tr><td>SKU</td><td>{{ current_variant.sku | default: 'N/A' }}</td></tr>
+                <tr><td>Warranty</td><td>1 Year Official Warranty</td></tr>
+              </tbody>
+            </table>
+          {%- endif -%}
+        </div>
+      </div>
+
+      <div class="pdp-accordion-item">
+        <button type="button" class="pdp-accordion-btn" aria-expanded="false">
+          <span>Warranty Information</span>
+          {% render 'icon-svg', icon: 'chevron-down' %}
+        </button>
+        <div class="pdp-accordion-content">
+          <p>Every product comes with a 1-Year Official Manufacturer Warranty covering hardware defects and technical support.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  {%- comment -%} STICKY FLOATING MINI ADD-TO-CART CARD {%- endcomment -%}
+  <div class="pdp-sticky-bar" id="pdpStickyBar">
+    <div class="pdp-sticky-inner">
+      {%- if product.featured_image != blank -%}
+        <img src="{{ product.featured_image | image_url: width: 80 }}" alt="{{ product.title | escape }}" width="44" height="44" class="pdp-sticky-thumb">
+      {%- endif -%}
+      <div class="pdp-sticky-details">
+        <div class="pdp-sticky-title">{{ product.title }}</div>
+        <div class="pdp-sticky-price">{% render 'dirham-symbol' %} {{ current_variant.price | money_without_currency | remove: '.00' }}</div>
+      </div>
+      <button type="button" class="pdp-sticky-atc-btn" id="stickyAddToCartBtn">
+        Add to Cart
+      </button>
+    </div>
+  </div>
+
+</section>
+
+{%- comment -%} Pass product JSON for JS variant switching {%- endcomment -%}
+<script type="application/json" id="ProductJson-{{ section.id }}">
+  {{ product | json }}
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Accordion Toggle Logic
+    const accordionBtns = document.querySelectorAll('.pdp-accordion-btn');
+    accordionBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        const item = this.closest('.pdp-accordion-item');
+        const content = item.querySelector('.pdp-accordion-content');
+        const isExpanded = this.getAttribute('aria-expanded') === 'true';
+
+        if (isExpanded) {
+          this.setAttribute('aria-expanded', 'false');
+          item.classList.remove('is-open');
+          content.style.display = 'none';
+        } else {
+          this.setAttribute('aria-expanded', 'true');
+          item.classList.add('is-open');
+          content.style.display = 'block';
+        }
+      });
+    });
+
+    // Buy Now Button Handler
+    const buyNowBtn = document.getElementById('buyNowBtn');
+    if (buyNowBtn) {
+      buyNowBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const variantId = document.getElementById('productVariantId').value;
+        const qty = parseInt(document.getElementById('productQuantity').value) || 1;
+        window.location.href = `/cart/${variantId}:${qty}`;
+      });
+    }
+
+    // Sticky Mini Add to Cart trigger on scroll
+    const stickyBar = document.getElementById('pdpStickyBar');
+    const mainAtcBtn = document.getElementById('addToCartBtn');
+    if (stickyBar && mainAtcBtn) {
+      window.addEventListener('scroll', () => {
+        const rect = mainAtcBtn.getBoundingClientRect();
+        if (rect.bottom < 0) {
+          stickyBar.classList.add('is-visible');
+        } else {
+          stickyBar.classList.remove('is-visible');
+        }
+      });
+
+      const stickyBtn = document.getElementById('stickyAddToCartBtn');
+      if (stickyBtn) {
+        stickyBtn.addEventListener('click', () => {
+          mainAtcBtn.click();
+        });
+      }
+    }
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Product Information",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor / brand",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Trust Badges"
+    },
+    {
+      "type": "text",
+      "id": "trust_1",
+      "label": "Trust Badge 1",
+      "default": "Secure Checkout"
+    },
+    {
+      "type": "text",
+      "id": "trust_2",
+      "label": "Trust Badge 2",
+      "default": "Free Fast Shipping"
+    },
+    {
+      "type": "text",
+      "id": "trust_3",
+      "label": "Trust Badge 3",
+      "default": "30-Day Money-Back Guarantee"
+    },
+    {
+      "type": "header",
+      "content": "Headings"
+    },
+    {
+      "type": "text",
+      "id": "faq_heading",
+      "label": "FAQ Heading",
+      "default": "Frequently Asked Questions"
+    }
+  ]
+}
+{% endschema %}
