@@ -128,12 +128,14 @@
         "banner_1": {
           "type": "banner",
           "settings": {
+            "image": "shopify://shop_images/EcoWoltt_35W_GaN_Home_Adapter.png",
             "link": ""
           }
         },
         "banner_2": {
           "type": "banner",
           "settings": {
+            "image": "shopify://shop_images/EcoWoltt_20000_mAh_Fast-Charging_Power_Bank.png",
             "link": ""
           }
         }
