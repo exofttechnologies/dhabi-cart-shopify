@@ -15,26 +15,20 @@
         "slide_1": {
           "type": "slide",
           "settings": {
-            "link": ""
-          }
-        },
-        "slide_2": {
-          "type": "slide",
-          "settings": {
+            "image": "shopify://shop_images/ad.png",
             "link": ""
           }
         },
         "slide_3": {
           "type": "slide",
           "settings": {
-            "image": "shopify://shop_images/ad.png",
+            "image": "shopify://shop_images/banner-ad-image.png",
             "link": ""
           }
         }
       },
       "block_order": [
         "slide_1",
-        "slide_2",
         "slide_3"
       ],
       "settings": {
