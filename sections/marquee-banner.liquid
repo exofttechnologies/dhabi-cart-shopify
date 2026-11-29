@@ -7,11 +7,8 @@
           {% render 'icon-svg', icon: block.settings.icon %}
           {{ block.settings.text }}
         </div>
-        {%- unless forloop.last -%}
-          <span class="marquee-sep">•</span>
-        {%- endunless -%}
+        <span class="marquee-sep">•</span>
       {%- endfor -%}
-      <span class="marquee-sep">•</span>
     </div>
     
     <!-- Duplicate instance for seamless scrolling -->
@@ -21,11 +18,8 @@
           {% render 'icon-svg', icon: block.settings.icon %}
           {{ block.settings.text }}
         </div>
-        {%- unless forloop.last -%}
-          <span class="marquee-sep">•</span>
-        {%- endunless -%}
+        <span class="marquee-sep">•</span>
       {%- endfor -%}
-      <span class="marquee-sep">•</span>
     </div>
   </div>
 </div>

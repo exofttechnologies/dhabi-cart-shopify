@@ -14,16 +14,25 @@
       {%- endif -%}
     </a>
 
-    {%- if section.settings.show_location -%}
-      <div class="header__location">
-        {% render 'icon-svg', icon: 'location' %}
-        <div>
-          <span style="opacity:0.8">{{ 'header.deliver_to' | t }}</span> 
-          <strong>{{ 'header.default_city' | t }}</strong>
-        </div>
-        {% render 'icon-svg', icon: 'chevron-down' %}
-      </div>
-    {%- endif -%}
+    {%- comment -%}
+      LOCATION SELECTOR (HIDDEN FOR NOW)
+      {%- if section.settings.show_location -%}
+        <a href="{% if customer %}{{ routes.account_addresses_url }}{% else %}{{ routes.account_login_url }}{% endif %}" class="header__location" aria-label="{{ 'header.deliver_to' | t }} {% if customer and customer.default_address.city != blank %}{{ customer.default_address.city }}{% else %}{{ 'header.default_city' | t }}{% endif %}">
+          {% render 'icon-svg', icon: 'location' %}
+          <div>
+            <span style="opacity:0.8">{{ 'header.deliver_to' | t }}</span> 
+            <strong>
+              {%- if customer and customer.default_address.city != blank -%}
+                {{ customer.default_address.city }}
+              {%- else -%}
+                {{ 'header.default_city' | t }}
+              {%- endif -%}
+            </strong>
+          </div>
+          {% render 'icon-svg', icon: 'chevron-down' %}
+        </a>
+      {%- endif -%}
+    {%- endcomment -%}
 
     <div class="header__search">
       <form action="{{ routes.search_url }}" method="get" class="header__search-form" role="search">
@@ -44,18 +53,6 @@
     </div>
 
     <div class="header__actions">
-      {%- if section.settings.show_language -%}
-        <div class="header__action language-selector" style="font-weight: 700;">
-          {%- if request.locale.iso_code == 'en' -%}
-            <a href="/ar{{ request.path }}" style="color: inherit; text-decoration: none;">العربية</a>
-          {%- else -%}
-            {%- assign clean_path = request.path | remove_first: '/ar' -%}
-            {%- if clean_path == '' -%}{%- assign clean_path = '/' -%}{%- endif -%}
-            <a href="{{ clean_path }}" style="color: inherit; text-decoration: none;">English</a>
-          {%- endif -%}
-        </div>
-      {%- endif -%}
-
       {%- if shop.customer_accounts_enabled -%}
         <a href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}" class="header__action">
           <span style="font-weight: 700;">{% if customer %}{{ customer.first_name | default: 'Account' }}{% else %}{{ 'header.log_in' | t }}{% endif %}</span>
@@ -75,19 +72,17 @@
     </div>
   </div>
 
-  <nav class="catnav">
-    <div class="catnav__inner section-padded">
-      <div class="catnav__links">
-        {%- if section.settings.category_menu != blank -%}
+  {%- if section.settings.category_menu != blank -%}
+    <nav class="catnav">
+      <div class="catnav__inner section-padded">
+        <div class="catnav__links">
           {%- for link in linklists[section.settings.category_menu].links -%}
             <a href="{{ link.url }}" class="catnav__link">{{ link.title }}</a>
           {%- endfor -%}
-        {%- else -%}
-          <div class="catnav__badge">{{ 'header.free_delivery_badge_html' | t }}</div>
-        {%- endif -%}
+        </div>
       </div>
-    </div>
-  </nav>
+    </nav>
+  {%- endif -%}
 </header>
 
 {% schema %}
@@ -119,13 +114,7 @@
       "type": "checkbox",
       "id": "show_location",
       "label": "Show location selector",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "show_language",
-      "label": "Show language toggle",
-      "default": true
+      "default": false
     },
     {
       "type": "link_list",

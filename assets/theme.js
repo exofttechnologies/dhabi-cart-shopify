@@ -303,6 +303,10 @@ function initPDP() {
 
           // Update Button State
           const atcBtn = document.getElementById('addToCartBtn');
+          const stickyAtcBtn = document.getElementById('stickyAddToCartBtn');
+          const stickyPrice = document.getElementById('pdpStickyPrice');
+          if (stickyPrice) stickyPrice.innerHTML = formatMoney(matchedVariant.price);
+
           if (atcBtn) {
             if (matchedVariant.available) {
               atcBtn.disabled = false;
@@ -310,6 +314,22 @@ function initPDP() {
             } else {
               atcBtn.disabled = true;
               atcBtn.innerHTML = 'Sold Out';
+            }
+          }
+
+          if (stickyAtcBtn) {
+            if (matchedVariant.available) {
+              stickyAtcBtn.disabled = false;
+              stickyAtcBtn.innerHTML = 'Add to Cart';
+              stickyAtcBtn.style.opacity = '1';
+              stickyAtcBtn.style.cursor = 'pointer';
+              stickyAtcBtn.style.background = '#0D3B82';
+            } else {
+              stickyAtcBtn.disabled = true;
+              stickyAtcBtn.innerHTML = 'Sold Out';
+              stickyAtcBtn.style.opacity = '0.5';
+              stickyAtcBtn.style.cursor = 'not-allowed';
+              stickyAtcBtn.style.background = '#6B7280';
             }
           }
 

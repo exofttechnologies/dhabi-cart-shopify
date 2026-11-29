@@ -243,10 +243,14 @@
       {%- endif -%}
       <div class="pdp-sticky-details">
         <div class="pdp-sticky-title">{{ product.title }}</div>
-        <div class="pdp-sticky-price">{% render 'dirham-symbol' %} {{ current_variant.price | money_without_currency | remove: '.00' }}</div>
+        <div class="pdp-sticky-price" id="pdpStickyPrice">{% render 'dirham-symbol' %} {{ current_variant.price | money_without_currency | remove: '.00' }}</div>
       </div>
-      <button type="button" class="pdp-sticky-atc-btn" id="stickyAddToCartBtn">
-        Add to Cart
+      <button type="button" class="pdp-sticky-atc-btn" id="stickyAddToCartBtn" {% unless current_variant.available %}disabled style="opacity: 0.5; cursor: not-allowed; background: #6B7280;"{% endunless %}>
+        {% if current_variant.available %}
+          Add to Cart
+        {% else %}
+          {{ 'products.sold_out' | t | default: 'Sold Out' }}
+        {% endif %}
       </button>
     </div>
   </div>
@@ -307,7 +311,9 @@
       const stickyBtn = document.getElementById('stickyAddToCartBtn');
       if (stickyBtn) {
         stickyBtn.addEventListener('click', () => {
-          mainAtcBtn.click();
+          if (!mainAtcBtn.disabled) {
+            mainAtcBtn.click();
+          }
         });
       }
     }

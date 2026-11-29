@@ -1,116 +1,53 @@
-<div class="app-order-page container section-padded">
-  <div class="app-order-topbar">
-    <button
-      type="button"
-      class="app-back-btn"
-      aria-label="Go back"
-      onclick="if (window.history.length > 1) { window.history.back(); } else { window.location.href = '{{ routes.all_products_collection_url }}'; }"
-    >
-      {% render 'icon-svg', icon: 'chevron-left' %}
-    </button>
-    <h1 class="app-order-topbar__title">Order Details</h1>
-    <div class="app-order-topbar__spacer" aria-hidden="true"></div>
-  </div>
+<div class="cart-page container section-padded">
+  <h1 class="cart-page__title">{{ 'cart.title' | t }}</h1>
 
   {%- if cart.item_count > 0 -%}
-    <form action="{{ routes.cart_url }}" method="post" novalidate class="app-order-form">
-      <div class="app-order-layout">
-        <div class="app-order-main">
-          <div class="app-order-block">
-            <h2 class="app-order-section-title">My Cart</h2>
-            <div class="app-cart-list">
-              {%- for item in cart.items -%}
-                <div class="app-cart-item">
-                  <a href="{{ item.url }}" class="app-cart-item__img">
-                    {%- if item.image -%}
-                      <img src="{{ item.image | image_url: width: 200 }}" alt="{{ item.title | escape }}" width="{{ item.image.width }}" height="{{ item.image.height }}" loading="lazy">
-                    {%- else -%}
-                      {% render 'icon-svg', icon: 'cart' %}
-                    {%- endif -%}
-                  </a>
-
-                  <div class="app-cart-item__body">
-                    <a href="{{ item.url }}" class="app-cart-item__title">{{ item.product.title }}</a>
-                    {%- unless item.product.has_only_default_variant -%}
-                      <div class="app-cart-item__variant">{{ item.variant.title }}</div>
-                    {%- endunless -%}
-                    <div class="app-cart-item__price">
-                      {% render 'dirham-symbol' %} {{ item.final_line_price | money_without_currency | remove: '.00' }}
-                    </div>
-
-                    <div class="app-cart-item__controls">
-                      <div class="app-qty-stepper">
-                        <a href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity={{ item.quantity | minus: 1 }}" class="app-qty-btn" aria-label="{{ 'accessibility.decrease_quantity' | t }}">-</a>
-                        <span class="app-qty-val">{{ item.quantity }}</span>
-                        <a href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity={{ item.quantity | plus: 1 }}" class="app-qty-btn" aria-label="{{ 'accessibility.increase_quantity' | t }}">+</a>
-                      </div>
-
-                      <a href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity=0" class="app-trash-btn" aria-label="{{ 'cart.remove' | t }}">
-                        {% render 'icon-svg', icon: 'trash' %}
-                      </a>
-                    </div>
-                  </div>
+    <form action="{{ routes.cart_url }}" method="post" novalidate>
+      <div class="cart-page__items">
+        {%- for item in cart.items -%}
+          <div class="cart-item" style="align-items: center;">
+            <div class="cart-item__img" style="width: 80px; height: 80px;">
+              {%- if item.image -%}
+                <img src="{{ item.image | image_url: width: 120 }}" alt="{{ item.title | escape }}" width="{{ item.image.width }}" height="{{ item.image.height }}" loading="lazy">
+              {%- endif -%}
+            </div>
+            <div class="cart-item__info">
+              <a href="{{ item.url }}" class="cart-item__title" style="font-size: 1rem;">{{ item.product.title }}</a>
+              {%- unless item.product.has_only_default_variant -%}
+                <div style="font-size: 0.85rem; color: var(--gray-500); margin-bottom: 8px;">{{ item.variant.title }}</div>
+              {%- endunless -%}
+              
+              <div style="display:flex; align-items:center; gap: 24px; margin-top: 12px;">
+                <div class="cart-item__price" style="font-size: 1rem;">{{ item.final_price | money }}</div>
+                
+                <div class="cart-item__qty">
+                  <a href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity={{ item.quantity | minus: 1 }}" class="cart-item__qty-btn">-</a>
+                  <input type="number" name="updates[]" value="{{ item.quantity }}" min="0" aria-label="Quantity" style="width: 40px; text-align: center; border: 1px solid var(--gray-200); border-radius: 4px;">
+                  <a href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity={{ item.quantity | plus: 1 }}" class="cart-item__qty-btn">+</a>
                 </div>
-              {%- endfor -%}
-            </div>
-          </div>
-
-          <div class="app-order-block">
-            <h2 class="app-order-section-title">Delivery Location</h2>
-            <a href="{% if customer %}{{ routes.account_addresses_url }}{% else %}{{ routes.account_login_url }}{% endif %}" class="app-info-row app-info-row--link">
-              <div class="app-info-row__icon">
-                {% render 'icon-svg', icon: 'location' %}
-              </div>
-              <div class="app-info-row__body">
-                {%- if customer and customer.default_address -%}
-                  <div class="app-info-row__title">{{ customer.default_address.address1 | default: customer.default_address.city }}</div>
-                  <div class="app-info-row__sub">{{ customer.default_address.zip }} {{ customer.default_address.city }}{% if customer.default_address.country %}, {{ customer.default_address.country }}{% endif %}</div>
-                {%- else -%}
-                  <div class="app-info-row__title">Dubai, United Arab Emirates</div>
-                  <div class="app-info-row__sub">Sign in or manage delivery address</div>
-                {%- endif -%}
-              </div>
-              <span class="app-info-row__arrow">{% render 'icon-svg', icon: 'chevron-right' %}</span>
-            </a>
-          </div>
-
-          <div class="app-order-block">
-            <h2 class="app-order-section-title">Payment Method</h2>
-            <div class="app-info-row">
-              <div class="app-info-row__icon app-info-row__icon--card">
-                {% render 'icon-svg', icon: 'card' %}
-              </div>
-              <div class="app-info-row__body">
-                <div class="app-info-row__title">Cards, Apple Pay &amp; COD</div>
-                <div class="app-info-row__sub">Confirmed securely at Shopify checkout</div>
-              </div>
-              <span class="app-info-row__arrow">{% render 'icon-svg', icon: 'chevron-right' %}</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="app-order-summary-col">
-          <div class="app-order-summary-card">
-            <h2 class="app-order-section-title">Order Info</h2>
-            <div class="app-summary-rows">
-              <div class="app-summary-row">
-                <span>Subtotal</span>
-                <span>{% render 'dirham-symbol' %} {{ cart.total_price | money_without_currency | remove: '.00' }}</span>
-              </div>
-              <div class="app-summary-row">
-                <span>Shipping Cost</span>
-                <span>Calculated at checkout</span>
-              </div>
-              <div class="app-summary-row app-summary-row--total">
-                <span>Total</span>
-                <span class="app-summary-total-val">{% render 'dirham-symbol' %} {{ cart.total_price | money_without_currency | remove: '.00' }}</span>
+                
+                <a href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity=0" class="cart-item__remove" style="margin: 0; font-size: 0.85rem;">{{ 'cart.remove' | t }}</a>
               </div>
             </div>
-
-            <button type="submit" name="checkout" class="app-checkout-btn">
-              CHECKOUT ({% render 'dirham-symbol' %} {{ cart.total_price | money_without_currency | remove: '.00' }})
-            </button>
+            
+            <div style="font-weight: 800; color: var(--navy); margin-left: auto;">
+              {{ item.final_line_price | money }}
+            </div>
           </div>
+        {%- endfor -%}
+      </div>
+
+      <div class="cart-page__footer">
+        <div class="cart-page__summary">
+          <div class="cart-page__total">
+            <span>{{ 'cart.subtotal' | t }}</span>
+            <span>{{ cart.total_price | money }}</span>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--gray-500); margin-bottom: 20px;">Taxes and shipping calculated at checkout</p>
+          <button type="submit" name="update" style="background: var(--gray-100); color: var(--gray-800); width: 100%; height: 44px; font-weight: 600; border-radius: var(--radius-sm); margin-bottom: 12px;">Update Cart</button>
+          <button type="submit" name="checkout" class="cart-page__checkout-btn">
+            {{ 'cart.checkout' | t }}
+          </button>
         </div>
       </div>
     </form>
@@ -118,9 +55,7 @@
     <div class="cart-page__empty">
       <div style="margin-bottom: 24px;">{% render 'icon-svg', icon: 'cart' %}</div>
       <h2 style="margin-bottom: 12px;">{{ 'cart.empty' | t }}</h2>
-      <a href="{{ routes.all_products_collection_url }}" class="app-checkout-btn" style="max-width: 260px; margin: 16px auto 0; text-decoration: none;">
-        {{ 'cart.continue_shopping' | t }}
-      </a>
+      <a href="{{ routes.all_products_collection_url }}" class="page-404__btn">{{ 'cart.continue_shopping' | t }}</a>
     </div>
   {%- endif -%}
 </div>

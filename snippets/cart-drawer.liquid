@@ -55,13 +55,13 @@
     {%- endif -%}
   </div>
   
-  <div class="cart-drawer__footer" id="cartFooter" {% if cart.item_count == 0 %}style="display: none;"{% endif %}>
+  <form action="{{ routes.cart_url }}" method="post" id="cartFooter" class="cart-drawer__footer" {% if cart.item_count == 0 %}style="display: none;"{% endif %}>
     <div class="cart-drawer__total">
       <span>{{ 'cart.total' | t }}</span>
       <span id="cartTotal">{{ cart.total_price | money }}</span>
     </div>
-    <a href="{{ routes.cart_url }}" class="cart-drawer__checkout" id="cartCheckoutBtn">
+    <button type="submit" name="checkout" class="cart-drawer__checkout" id="cartCheckoutBtn">
       {{ 'cart.checkout' | t }}
-    </a>
-  </div>
+    </button>
+  </form>
 </div>

@@ -69,11 +69,6 @@
     {{ content_for_layout }}
   </main>
 
-  {%- comment -%} ===== MARQUEE BANNER (only on homepage) ===== {%- endcomment -%}
-  {%- if template.name == 'index' -%}
-    {% section 'marquee-banner' %}
-  {%- endif -%}
-
   {%- comment -%} ===== FOOTER ===== {%- endcomment -%}
   {% section 'footer' %}
 
