@@ -1,69 +1,97 @@
-<div class="container section-padded" style="padding: 48px 0; max-width: 900px; margin: 0 auto;">
-  <div style="margin-bottom: 32px;">
-    <a href="{{ routes.account_url }}" style="font-size: 0.85rem; font-weight: 600; color: var(--gray-500); display: inline-flex; align-items: center; gap: 4px; margin-bottom: 12px;">{% render 'icon-svg', icon: 'chevron-left' %} Back to Account</a>
-    <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--navy);">Order {{ order.name }}</h1>
-    <p style="color: var(--gray-500); margin-top: 4px;">Placed on {{ order.created_at | date: format: 'date_at_time' }}</p>
+<div class="app-order-page container section-padded">
+  <div class="app-order-topbar">
+    <a href="{{ routes.account_url }}" class="app-back-btn" aria-label="Back to Account">
+      {% render 'icon-svg', icon: 'chevron-left' %}
+    </a>
+    <h1 class="app-order-topbar__title">Order Details</h1>
+    <div class="app-order-topbar__spacer" aria-hidden="true"></div>
   </div>
 
-  <div style="display: grid; grid-template-columns: 1fr 320px; gap: 40px;">
-    <div>
-      <table style="width: 100%; border-collapse: collapse; text-align: left;">
-        <thead>
-          <tr style="border-bottom: 2px solid var(--gray-200);">
-            <th style="padding: 12px 0;">Product</th>
-            <th style="text-align: center;">Price</th>
-            <th style="text-align: center;">Quantity</th>
-            <th style="text-align: right;">Total</th>
-          </tr>
-        </thead>
-        <tbody>
+  <div class="app-order-meta">
+    <span class="app-order-meta__id">Order {{ order.name }}</span>
+    <span class="app-order-meta__date">Placed on {{ order.created_at | date: format: 'date_at_time' }}</span>
+  </div>
+
+  <div class="app-order-layout">
+    <div class="app-order-main">
+      <div class="app-order-block">
+        <h2 class="app-order-section-title">My Order</h2>
+        <div class="app-cart-list">
           {%- for line_item in order.line_items -%}
-            <tr style="border-bottom: 1px solid var(--gray-100);">
-              <td style="padding: 16px 0; display: flex; gap: 12px; align-items: center;">
+            <div class="app-cart-item">
+              <a href="{{ line_item.product.url }}" class="app-cart-item__img">
                 {%- if line_item.image -%}
-                  <img src="{{ line_item.image | image_url: width: 80 }}" alt="{{ line_item.title | escape }}" width="{{ line_item.image.width }}" height="{{ line_item.image.height }}" style="width: 60px; height: 60px; object-fit: contain; border: 1px solid var(--gray-200); border-radius: 6px;" loading="lazy">
+                  <img src="{{ line_item.image | image_url: width: 200 }}" alt="{{ line_item.title | escape }}" width="{{ line_item.image.width }}" height="{{ line_item.image.height }}" loading="lazy">
+                {%- else -%}
+                  {% render 'icon-svg', icon: 'cart' %}
                 {%- endif -%}
-                <div>
-                  <a href="{{ line_item.product.url }}" style="font-weight: 600; color: var(--navy);">{{ line_item.title }}</a>
-                  {%- if line_item.variant.title != 'Default Title' -%}
-                    <div style="font-size: 0.8rem; color: var(--gray-500);">{{ line_item.variant.title }}</div>
-                  {%- endif -%}
+              </a>
+              <div class="app-cart-item__body">
+                <a href="{{ line_item.product.url }}" class="app-cart-item__title">{{ line_item.title }}</a>
+                {%- if line_item.variant.title != 'Default Title' -%}
+                  <div class="app-cart-item__variant">{{ line_item.variant.title }}</div>
+                {%- endif -%}
+                <div class="app-cart-item__price">
+                  {% render 'dirham-symbol' %} {{ line_item.final_line_price | money_without_currency | remove: '.00' }}
                 </div>
-              </td>
-              <td style="text-align: center;">{{ line_item.price | money }}</td>
-              <td style="text-align: center;">{{ line_item.quantity }}</td>
-              <td style="text-align: right; font-weight: 700;">{{ line_item.final_line_price | money }}</td>
-            </tr>
+                <div class="app-cart-item__qty-meta">Qty: {{ line_item.quantity }}</div>
+              </div>
+            </div>
           {%- endfor -%}
-        </tbody>
-        <tfoot>
-          <tr>
-            <td colspan="3" style="padding: 16px 0; text-align: right; color: var(--gray-600);">Subtotal</td>
-            <td style="text-align: right; font-weight: 600;">{{ order.line_items_subtotal_price | money }}</td>
-          </tr>
-          <tr>
-            <td colspan="3" style="padding: 8px 0; text-align: right; color: var(--gray-600);">Shipping ({{ order.shipping_method.title }})</td>
-            <td style="text-align: right; font-weight: 600;">{{ order.shipping_price | money }}</td>
-          </tr>
-          <tr>
-            <td colspan="3" style="padding: 16px 0; text-align: right; font-size: 1.1rem; font-weight: 800; color: var(--navy);">Total</td>
-            <td style="text-align: right; font-size: 1.1rem; font-weight: 800; color: var(--navy);">{{ order.total_price | money }}</td>
-          </tr>
-        </tfoot>
-      </table>
+        </div>
+      </div>
+
+      <div class="app-order-block">
+        <h2 class="app-order-section-title">Delivery Location</h2>
+        <div class="app-info-row">
+          <div class="app-info-row__icon">
+            {% render 'icon-svg', icon: 'location' %}
+          </div>
+          <div class="app-info-row__body">
+            <div class="app-info-row__title">{{ order.shipping_address.address1 | default: 'Shipping Address' }}</div>
+            <div class="app-info-row__sub">
+              {{ order.shipping_address.city }}{% if order.shipping_address.country %}, {{ order.shipping_address.country }}{% endif %}
+              &middot; {{ order.fulfillment_status_label }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="app-order-block">
+        <h2 class="app-order-section-title">Payment Method</h2>
+        <div class="app-info-row">
+          <div class="app-info-row__icon app-info-row__icon--card">
+            {% render 'icon-svg', icon: 'card' %}
+          </div>
+          <div class="app-info-row__body">
+            <div class="app-info-row__title">Payment Status: {{ order.financial_status_label }}</div>
+            <div class="app-info-row__sub">{{ order.billing_address.address1 | default: order.billing_address.city }}</div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div>
-      <h2 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 16px;">Billing Address</h2>
-      <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 20px; font-size: 0.9rem; line-height: 1.6; margin-bottom: 24px;">
-        <p style="font-weight: 700;">Payment Status: {{ order.financial_status_label }}</p>
-        <div style="margin-top: 12px;">{{ order.billing_address | format_address }}</div>
-      </div>
-      
-      <h2 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 16px;">Shipping Address</h2>
-      <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 20px; font-size: 0.9rem; line-height: 1.6;">
-        <p style="font-weight: 700;">Fulfillment Status: {{ order.fulfillment_status_label }}</p>
-        <div style="margin-top: 12px;">{{ order.shipping_address | format_address }}</div>
+    <div class="app-order-summary-col">
+      <div class="app-order-summary-card">
+        <h2 class="app-order-section-title">Order Info</h2>
+        <div class="app-summary-rows">
+          <div class="app-summary-row">
+            <span>Subtotal</span>
+            <span>{% render 'dirham-symbol' %} {{ order.line_items_subtotal_price | money_without_currency | remove: '.00' }}</span>
+          </div>
+          <div class="app-summary-row">
+            <span>Shipping Cost</span>
+            <span>{% render 'dirham-symbol' %} {{ order.shipping_price | money_without_currency | remove: '.00' }}</span>
+          </div>
+          <div class="app-summary-row app-summary-row--total">
+            <span>Total</span>
+            <span class="app-summary-total-val">{% render 'dirham-symbol' %} {{ order.total_price | money_without_currency | remove: '.00' }}</span>
+          </div>
+        </div>
+
+        <a href="{{ routes.account_url }}" class="app-checkout-btn" style="text-decoration: none;">
+          BACK TO ACCOUNT
+        </a>
       </div>
     </div>
   </div>

@@ -81,7 +81,9 @@
   {% render 'cart-drawer' %}
   {% render 'mobile-menu' %}
   {% render 'toast' %}
-  {% render 'mobile-bottom-nav' %}
+  {%- unless template.name == 'product' -%}
+    {% render 'mobile-bottom-nav' %}
+  {%- endunless -%}
 
   {%- comment -%} ===== JAVASCRIPT ===== {%- endcomment -%}
   <script>

@@ -2,16 +2,29 @@
 
 <section class="pdp-container container section-padded">
   
-  {%- comment -%} BREADCRUMBS {%- endcomment -%}
-  <nav class="pdp-breadcrumbs" aria-label="Breadcrumbs">
-    <a href="{{ routes.root_url }}">Home</a>
-    <span class="pdp-bc-sep">›</span>
-    {%- if collection -%}
-      <a href="{{ collection.url }}">{{ collection.title }}</a>
+  {%- comment -%} APP-STYLE TOP BAR WITH BACK BUTTON & BREADCRUMBS {%- endcomment -%}
+  <div class="pdp-topbar">
+    <button
+      type="button"
+      class="app-back-btn"
+      aria-label="Go back"
+      onclick="if (window.history.length > 1) { window.history.back(); } else { window.location.href = '{{ collection.url | default: routes.all_products_collection_url }}'; }"
+    >
+      {% render 'icon-svg', icon: 'chevron-left' %}
+    </button>
+
+    <div class="pdp-topbar__title">Product Details</div>
+
+    <nav class="pdp-breadcrumbs" aria-label="Breadcrumbs">
+      <a href="{{ routes.root_url }}">Home</a>
       <span class="pdp-bc-sep">›</span>
-    {%- endif -%}
-    <span class="pdp-bc-current">{{ product.title }}</span>
-  </nav>
+      {%- if collection -%}
+        <a href="{{ collection.url }}">{{ collection.title }}</a>
+        <span class="pdp-bc-sep">›</span>
+      {%- endif -%}
+      <span class="pdp-bc-current">{{ product.title }}</span>
+    </nav>
+  </div>
 
   {%- comment -%} MAIN PRODUCT HERO (2-COLUMN) {%- endcomment -%}
   <div class="pdp-hero-grid">
@@ -128,25 +141,25 @@
         </div>
       {%- endunless -%}
 
-      {%- comment -%} TRUST VALUE PROPS (3 BADGES) {%- endcomment -%}
-      <div class="pdp-trust-props">
-        <div class="pdp-trust-item">
-          <div class="pdp-trust-icon">
-            {% render 'icon-svg', icon: 'lock' %}
-          </div>
-          <span class="pdp-trust-text">{{ section.settings.trust_1 | default: 'Secure Checkout' }}</span>
-        </div>
-        <div class="pdp-trust-item">
-          <div class="pdp-trust-icon">
+      {%- comment -%} APP-STYLE DELIVERY & GUARANTEE ROWS {%- endcomment -%}
+      <div class="pdp-app-info-card">
+        <div class="app-info-row">
+          <div class="app-info-row__icon">
             {% render 'icon-svg', icon: 'truck' %}
           </div>
-          <span class="pdp-trust-text">{{ section.settings.trust_2 | default: 'Free Fast Shipping' }}</span>
+          <div class="app-info-row__body">
+            <div class="app-info-row__title">{{ section.settings.trust_2 | default: 'Free Fast Shipping' }}</div>
+            <div class="app-info-row__sub">{{ 'products.free_express_delivery' | t | default: 'Free Express Delivery across UAE' }}</div>
+          </div>
         </div>
-        <div class="pdp-trust-item">
-          <div class="pdp-trust-icon">
+        <div class="app-info-row">
+          <div class="app-info-row__icon">
             {% render 'icon-svg', icon: 'shield' %}
           </div>
-          <span class="pdp-trust-text">{{ section.settings.trust_3 | default: '30-Day Money-Back Guarantee' }}</span>
+          <div class="app-info-row__body">
+            <div class="app-info-row__title">{{ section.settings.trust_1 | default: 'Secure Checkout' }}</div>
+            <div class="app-info-row__sub">{{ section.settings.trust_3 | default: '30-Day Money-Back Guarantee' }}</div>
+          </div>
         </div>
       </div>
 
