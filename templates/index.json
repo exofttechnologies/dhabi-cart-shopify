@@ -27,6 +27,7 @@
         "slide_3": {
           "type": "slide",
           "settings": {
+            "image": "shopify://shop_images/ad.png",
             "link": ""
           }
         }
