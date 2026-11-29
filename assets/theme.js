@@ -220,6 +220,8 @@ function initPDP() {
       thumb.addEventListener('click', function() {
         thumbs.forEach(t => t.classList.remove('is-active'));
         this.classList.add('is-active');
+        mainImg.removeAttribute('width');
+        mainImg.removeAttribute('height');
         mainImg.src = this.dataset.img;
       });
     });
@@ -313,7 +315,11 @@ function initPDP() {
 
           // Update Image
           if (matchedVariant.featured_image) {
-            if (mainImg) mainImg.src = matchedVariant.featured_image.src;
+            if (mainImg) {
+              mainImg.removeAttribute('width');
+              mainImg.removeAttribute('height');
+              mainImg.src = matchedVariant.featured_image.src;
+            }
             // Also select corresponding thumb
             thumbs.forEach(t => {
               if (t.dataset.img.includes(matchedVariant.featured_image.src.split('?')[0])) {
