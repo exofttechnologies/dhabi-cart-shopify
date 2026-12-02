@@ -85,6 +85,8 @@
   {%- endif -%}
 </header>
 
+{% render 'mobile-menu', menu: section.settings.menu, category_menu: section.settings.category_menu %}
+
 {% schema %}
 {
   "name": "Header",

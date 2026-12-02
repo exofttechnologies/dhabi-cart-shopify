@@ -15,13 +15,47 @@
     </button>
   </div>
   <div class="mobile-menu__links">
-    {%- if section.settings.menu != blank -%}
-      {%- for link in linklists[section.settings.menu].links -%}
+    {%- assign primary_menu = menu | default: section.settings.menu -%}
+    {%- assign secondary_menu = category_menu | default: section.settings.category_menu -%}
+    {%- assign primary_links = primary_menu.links | default: linklists[primary_menu].links -%}
+    {%- assign secondary_links = secondary_menu.links | default: linklists[secondary_menu].links -%}
+    {%- assign configured_links = primary_links -%}
+    {%- if configured_links == blank or configured_links.size == 0 -%}
+      {%- assign configured_links = secondary_links -%}
+    {%- endif -%}
+    {%- assign account_url = routes.account_url -%}
+    {%- assign account_url_down = account_url | downcase -%}
+    {%- assign contact_url = pages['contact'].url | default: '/pages/contact' -%}
+    {%- assign contact_url_down = contact_url | downcase -%}
+    {%- assign shop_url_down = shop.url | downcase -%}
+    {%- assign has_account_link = false -%}
+    {%- assign has_contact_link = false -%}
+
+    {%- if configured_links != blank and configured_links.size > 0 -%}
+      {%- for link in configured_links -%}
         <a href="{{ link.url }}" class="mobile-menu__link">{{ link.title }}</a>
+        {%- assign link_title_down = link.title | downcase | strip -%}
+        {%- assign link_url_down = link.url | downcase | strip | remove: shop_url_down | split: '?' | first | split: '#' | first -%}
+        {%- if link_url_down == account_url_down or link_url_down == '/account' or link_url_down == '/account/' or link_url_down contains '/account/' or link_url_down contains '/customer_authentication' or link_title_down == 'account' or link_title_down == 'my account' -%}
+          {%- assign has_account_link = true -%}
+        {%- endif -%}
+        {%- if link_url_down == contact_url_down or link_url_down == '/pages/contact' or link_url_down == '/pages/contact/' or link_url_down contains '/pages/contact/' or link_url_down contains '/pages/contact-us' or link_title_down == 'contact' or link_title_down == 'contact us' -%}
+          {%- assign has_contact_link = true -%}
+        {%- endif -%}
       {%- endfor -%}
     {%- else -%}
       <a href="{{ routes.root_url }}" class="mobile-menu__link">Home</a>
       <a href="{{ routes.all_products_collection_url }}" class="mobile-menu__link">Shop</a>
     {%- endif -%}
+
+    {%- unless has_account_link -%}
+      <a href="{{ account_url }}" class="mobile-menu__link" style="display: flex; align-items: center; gap: 8px;">
+        {% render 'icon-svg', icon: 'user' %}
+        <span>Account</span>
+      </a>
+    {%- endunless -%}
+    {%- unless has_contact_link -%}
+      <a href="{{ contact_url }}" class="mobile-menu__link">Contact Us</a>
+    {%- endunless -%}
   </div>
 </div>
