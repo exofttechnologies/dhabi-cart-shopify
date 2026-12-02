@@ -49,10 +49,7 @@
     {%- endif -%}
 
     {%- unless has_account_link -%}
-      <a href="{{ account_url }}" class="mobile-menu__link" style="display: flex; align-items: center; gap: 8px;">
-        {% render 'icon-svg', icon: 'user' %}
-        <span>Account</span>
-      </a>
+      <a href="{{ account_url }}" class="mobile-menu__link">Account</a>
     {%- endunless -%}
     {%- unless has_contact_link -%}
       <a href="{{ contact_url }}" class="mobile-menu__link">Contact Us</a>

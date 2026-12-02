@@ -67,7 +67,7 @@
       <button type="button" class="header__action" id="cartToggle">
         <span>{{ 'header.cart' | t }}</span>
         {% render 'icon-svg', icon: 'cart' %}
-        <span class="header__action-badge" id="cartBadge"{% if cart.item_count == 0 %} style="display: none;"{% endif %}>{{ cart.item_count }}</span>
+        <span class="header__action-badge{% if cart.item_count > 0 %} is-visible{% endif %}" id="cartBadge"{% if cart.item_count == 0 %} style="display: none;"{% endif %}>{{ cart.item_count }}</span>
       </button>
     </div>
   </div>
