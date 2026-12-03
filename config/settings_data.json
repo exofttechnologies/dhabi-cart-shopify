@@ -55,6 +55,20 @@
     },
     "content_for_index": [],
     "blocks": {
+      "9045687529700224042": {
+        "type": "shopify://apps/heartify-wishlist-favorites/blocks/card-hearts/019f6f87-aaee-76c2-9e8c-e160e7497a54",
+        "disabled": false,
+        "settings": {
+          "icon": "heart",
+          "grid_position": "top_right",
+          "reveal": "always",
+          "show_circle": true,
+          "circle_color": "",
+          "icon_color": "#ff2d6d",
+          "card_selector": "",
+          "proxy_path": "/apps/wishlist"
+        }
+      },
       "4814087310084798166": {
         "type": "shopify://apps/heartify-wishlist-favorites/blocks/auto-placement/019f6f87-aaee-76c2-9e8c-e160e7497a54",
         "disabled": false,
@@ -68,7 +82,7 @@
           "button_size": "medium",
           "full_width": false,
           "alignment": "left",
-          "accent_color": "#FF2D6D",
+          "accent_color": "#ff2d6d",
           "margin_top": 8,
           "quick_view": true,
           "target_selector": "",
@@ -78,24 +92,10 @@
           "gallery_position": "top_right",
           "gallery_show_circle": true,
           "gallery_circle_color": "",
-          "gallery_icon_color": "#FF2D6D",
+          "gallery_icon_color": "#ff2d6d",
           "gallery_selector": "",
           "show_toast": true,
           "wishlist_url": "",
-          "proxy_path": "/apps/wishlist"
-        }
-      },
-      "9045687529700224042": {
-        "type": "shopify://apps/heartify-wishlist-favorites/blocks/card-hearts/019f6f87-aaee-76c2-9e8c-e160e7497a54",
-        "disabled": false,
-        "settings": {
-          "icon": "heart",
-          "grid_position": "top_right",
-          "reveal": "always",
-          "show_circle": true,
-          "circle_color": "",
-          "icon_color": "#FF2D6D",
-          "card_selector": "",
           "proxy_path": "/apps/wishlist"
         }
       }
