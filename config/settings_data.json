@@ -93,7 +93,7 @@
           "gallery_show_circle": true,
           "gallery_circle_color": "",
           "gallery_icon_color": "#ff2d6d",
-          "gallery_selector": "",
+          "gallery_selector": ".pdp-main-image-card",
           "show_toast": true,
           "wishlist_url": "",
           "proxy_path": "/apps/wishlist"
