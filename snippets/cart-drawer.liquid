@@ -27,7 +27,7 @@
       </div>
       <div id="cartItemsList">
         {%- for item in cart.items -%}
-          <div class="cart-item" data-key="{{ item.key }}">
+          <div class="cart-item" data-key="{{ item.key | escape }}">
             <div class="cart-item__img">
               {%- if item.image -%}
                 <img src="{{ item.image | image_url: width: 100 }}" alt="{{ item.title | escape }}" loading="lazy" width="{{ item.image.width }}" height="{{ item.image.height }}">
@@ -36,18 +36,18 @@
               {%- endif -%}
             </div>
             <div class="cart-item__info">
-              <div class="cart-item__title">{{ item.product.title }}</div>
+              <div class="cart-item__title">{{ item.product.title | escape }}</div>
               {%- unless item.product.has_only_default_variant -%}
-                <div style="font-size: 0.75rem; color: var(--gray-500); margin-bottom: 4px;">{{ item.variant.title }}</div>
+                <div style="font-size: 0.75rem; color: var(--gray-500); margin-bottom: 4px;">{{ item.variant.title | escape }}</div>
               {%- endunless -%}
-              <div class="cart-item__price">{{ item.final_line_price | money }}</div>
+              <div class="cart-item__price">{% render 'dirham-symbol' %} {{ item.final_line_price | money_without_currency | remove: '.00' }}</div>
               
               <div class="cart-item__qty">
-                <button class="cart-item__qty-btn cart-qty-minus" data-key="{{ item.key }}" aria-label="{{ 'accessibility.decrease_quantity' | t }}">-</button>
+                <button type="button" class="cart-item__qty-btn cart-qty-minus" data-key="{{ item.key | escape }}" aria-label="{{ 'accessibility.decrease_quantity' | t }}">-</button>
                 <span class="cart-item__qty-val">{{ item.quantity }}</span>
-                <button class="cart-item__qty-btn cart-qty-plus" data-key="{{ item.key }}" aria-label="{{ 'accessibility.increase_quantity' | t }}">+</button>
+                <button type="button" class="cart-item__qty-btn cart-qty-plus" data-key="{{ item.key | escape }}" aria-label="{{ 'accessibility.increase_quantity' | t }}">+</button>
               </div>
-              <button class="cart-item__remove cart-remove-item" data-key="{{ item.key }}">{{ 'cart.remove' | t }}</button>
+              <button type="button" class="cart-item__remove cart-remove-item" data-key="{{ item.key | escape }}">{{ 'cart.remove' | t }}</button>
             </div>
           </div>
         {%- endfor -%}
@@ -58,7 +58,7 @@
   <form action="{{ routes.cart_url }}" method="post" id="cartFooter" class="cart-drawer__footer" {% if cart.item_count == 0 %}style="display: none;"{% endif %}>
     <div class="cart-drawer__total">
       <span>{{ 'cart.total' | t }}</span>
-      <span id="cartTotal">{{ cart.total_price | money }}</span>
+      <span id="cartTotal">{% render 'dirham-symbol' %} {{ cart.total_price | money_without_currency | remove: '.00' }}</span>
     </div>
     <button type="submit" name="checkout" class="cart-drawer__checkout" id="cartCheckoutBtn">
       {{ 'cart.checkout' | t }}
