@@ -9,6 +9,7 @@
  */
 {
   "current": {
+    "logo_height": 42,
     "color_navy": "#1B2B5E",
     "color_navy_dark": "#101D42",
     "color_navy_deeper": "#0A1330",
@@ -21,11 +22,83 @@
     "color_info": "#3B82F6",
     "color_body_bg": "#F8F9FC",
     "color_body_text": "#111827",
-    "logo_height": 42,
     "cart_drawer_enabled": true,
     "cart_empty_message": "Your cart is empty",
     "cart_empty_submessage": "Add some Eco Woltt products to get started!",
     "currency_code": "AED",
-    "content_for_index": []
+    "sections": {
+      "announcement-bar": {
+        "type": "announcement-bar",
+        "settings": {
+          "show_announcement": false,
+          "text": "Free Express Delivery across UAE for orders over 100 AED",
+          "bg_color": "#101d42",
+          "text_color": "#ffffff"
+        }
+      },
+      "header": {
+        "type": "header",
+        "settings": {
+          "logo_height": 40,
+          "sticky_header": true,
+          "show_location": false,
+          "menu": "",
+          "category_menu": ""
+        }
+      },
+      "footer": {
+        "type": "footer",
+        "settings": {
+          "show_newsletter": true
+        }
+      }
+    },
+    "content_for_index": [],
+    "blocks": {
+      "4814087310084798166": {
+        "type": "shopify://apps/heartify-wishlist-favorites/blocks/auto-placement/019f6f87-aaee-76c2-9e8c-e160e7497a54",
+        "disabled": false,
+        "settings": {
+          "style": "icon_text",
+          "show_label": true,
+          "label_add": "",
+          "label_added": "",
+          "icon": "heart",
+          "icon_position": "left",
+          "button_size": "medium",
+          "full_width": false,
+          "alignment": "left",
+          "accent_color": "#FF2D6D",
+          "margin_top": 8,
+          "quick_view": true,
+          "target_selector": "",
+          "target_selector_alt": "",
+          "target_position": "after",
+          "gallery_heart": false,
+          "gallery_position": "top_right",
+          "gallery_show_circle": true,
+          "gallery_circle_color": "",
+          "gallery_icon_color": "#FF2D6D",
+          "gallery_selector": "",
+          "show_toast": true,
+          "wishlist_url": "",
+          "proxy_path": "/apps/wishlist"
+        }
+      },
+      "9045687529700224042": {
+        "type": "shopify://apps/heartify-wishlist-favorites/blocks/card-hearts/019f6f87-aaee-76c2-9e8c-e160e7497a54",
+        "disabled": false,
+        "settings": {
+          "icon": "heart",
+          "grid_position": "top_right",
+          "reveal": "always",
+          "show_circle": true,
+          "circle_color": "",
+          "icon_color": "#FF2D6D",
+          "card_selector": "",
+          "proxy_path": "/apps/wishlist"
+        }
+      }
+    }
   }
 }
