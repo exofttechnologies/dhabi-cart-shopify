@@ -14,13 +14,13 @@
       "settings": {
         "autoplay": true,
         "autoplay_interval": 5,
-        "slide_1_image": "shopify://shop_images/ad.png",
+        "slide_1_image": "shopify://shop_images/Charge_Faster_Live_Better.png",
         "slide_1_link": "",
         "slide_1_alt": "",
-        "slide_2_image": "shopify://shop_images/banner-ad-image.png",
+        "slide_2_image": "shopify://shop_images/ecoWoltt_Durable_Charging_Cables.png",
         "slide_2_link": "",
         "slide_2_alt": "",
-        "slide_3_image": "",
+        "slide_3_image": "shopify://shop_images/Drive_Smarter_Stay_Connected.png",
         "slide_3_link": "",
         "slide_3_alt": ""
       }
