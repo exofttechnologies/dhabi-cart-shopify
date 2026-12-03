@@ -88,7 +88,7 @@
           "target_selector": "",
           "target_selector_alt": "",
           "target_position": "after",
-          "gallery_heart": false,
+          "gallery_heart": true,
           "gallery_position": "top_right",
           "gallery_show_circle": true,
           "gallery_circle_color": "",
