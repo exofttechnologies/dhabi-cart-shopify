@@ -539,8 +539,7 @@ input { font-family: inherit; }
   display: flex; align-items: center; gap: 8px;
   margin-left: auto;
 }
-.product-card__action-btn,
-.product-card__wish {
+.product-card__action-btn {
   width: 28px !important; height: 28px !important;
   border-radius: 50% !important;
   background: transparent !important;
@@ -553,8 +552,7 @@ input { font-family: inherit; }
   border: none !important;
   flex-shrink: 0 !important;
 }
-.product-card__action-btn svg,
-.product-card__wish svg {
+.product-card__action-btn svg {
   width: 17px !important; height: 17px !important;
   max-width: 17px !important; max-height: 17px !important;
 }
@@ -562,12 +560,15 @@ input { font-family: inherit; }
   background: #F3F4F6 !important;
   color: var(--gray-900) !important;
 }
-.product-card__wish:hover {
-  color: var(--danger) !important;
-  background: #FEE2E2 !important;
+/* Keep Compare clear of Heartify's top-right .hfy-grid-heart overlay */
+.product-card:has(.hfy-grid-heart) .product-card__header-actions {
+  margin-right: 38px;
 }
-.product-card__wish.is-liked { background: #FEE2E2 !important; color: var(--danger) !important; }
-.product-card__wish.is-liked svg { fill: var(--danger) !important; stroke: var(--danger) !important; }
+/* Fallback background when Heartify's optional circle color setting is blank (--hfy-circle: ;) */
+.product-card .hfy-grid-heart,
+.pdp-main-image-card .hfy-gallery-heart {
+  background: rgba(255, 255, 255, 0.92);
+}
 
 /* Image Area */
 .product-card__img {
@@ -1455,31 +1456,9 @@ body.is-scroll-locked {
   height: auto;
   display: block;
 }
-.pdp-wish-btn {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--white);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--gray-500);
-  border: 1px solid var(--gray-200);
-  transition: all 0.2s;
-  z-index: 5;
-}
-.pdp-wish-btn:hover, .pdp-wish-btn.is-liked {
-  color: #EF4444;
-  background: #FEF2F2;
-  border-color: #FCA5A5;
-}
-.pdp-wish-btn svg {
-  width: 20px;
-  height: 20px;
+/* Hide Heartify's separate inline PDP button below Add to Cart while keeping .hfy-gallery-heart active */
+.hfy-block[data-hfy-auto-main] {
+  display: none !important;
 }
 
 .pdp-thumbs-row {

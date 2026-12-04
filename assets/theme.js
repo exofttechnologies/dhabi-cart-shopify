@@ -9,7 +9,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initIntersectionObserver();
   initPDP();
   initVariantSwatches();
-  initWishlist();
 });
 
 /* ==============================================
@@ -161,24 +160,6 @@ window.showToast = function(message) {
   toast.classList.add('is-visible');
   setTimeout(() => toast.classList.remove('is-visible'), 3000);
 };
-
-/* ==============================================
-   WISHLIST TOGGLE (UI ONLY)
-   ============================================== */
-function initWishlist() {
-  document.querySelectorAll('.product-card__wish, .pdp-wish-btn').forEach(btn => {
-    btn.addEventListener('click', function(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      this.classList.toggle('is-liked');
-      if(this.classList.contains('is-liked')) {
-        window.showToast('Added to wishlist ❤️');
-      } else {
-        window.showToast('Removed from wishlist');
-      }
-    });
-  });
-}
 
 /* ==============================================
    PRODUCT CARD COLOR SWATCHES

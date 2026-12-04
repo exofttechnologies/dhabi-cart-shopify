@@ -32,9 +32,6 @@
     {%- comment -%} LEFT COLUMN: GALLERY {%- endcomment -%}
     <div class="pdp-gallery-wrap">
       <div class="pdp-main-image-card">
-        <button class="pdp-wish-btn" aria-label="Add to wishlist">
-          {% render 'icon-svg', icon: 'heart' %}
-        </button>
         {%- if product.featured_image != blank -%}
           <img 
             id="mainProductImg" 
