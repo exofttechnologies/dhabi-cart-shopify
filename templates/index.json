@@ -14,6 +14,7 @@
       "settings": {
         "autoplay": true,
         "autoplay_interval": 5,
+        "slide_1_desktop_image": "shopify://shop_images/Drive_Smarter_Stay_Connected_1.png",
         "slide_1_image": "shopify://shop_images/Drive_Smarter_Stay_Connected.png",
         "slide_1_link": "",
         "slide_1_alt": "",
