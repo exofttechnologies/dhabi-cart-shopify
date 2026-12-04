@@ -85,54 +85,126 @@ function initMobileMenu() {
 /* ==============================================
    HERO CAROUSEL
    ============================================== */
-function initHeroCarousel() {
-  const carousel = document.getElementById('heroCarousel');
-  if (!carousel) return;
+let __heroAutoplayTimer = null;
 
-  const track = document.getElementById('heroTrack');
-  const prev = document.getElementById('heroPrev');
-  const next = document.getElementById('heroNext');
-  const dots = document.querySelectorAll('.hero__dot');
-  
-  if (!track || dots.length <= 1) return;
+function initHeroCarousel(root = document) {
+  const carousel = root.querySelector ? root.querySelector('#heroCarousel') : document.getElementById('heroCarousel');
+  if (!carousel || carousel.dataset.heroInitialized === 'true') return;
+
+  if (__heroAutoplayTimer) {
+    clearInterval(__heroAutoplayTimer);
+    __heroAutoplayTimer = null;
+  }
+
+  carousel.dataset.heroInitialized = 'true';
+
+  const track = carousel.querySelector('#heroTrack');
+  const prev = carousel.querySelector('#heroPrev');
+  const next = carousel.querySelector('#heroNext');
+  const dots = carousel.querySelectorAll('.hero__dot');
+  const slides = carousel.querySelectorAll('.hero__slide');
+  const slideCount = dots.length || slides.length;
+
+  if (!track || slideCount <= 1) return;
 
   let currentIdx = 0;
-  const slideCount = dots.length;
+  let isHovered = false;
   const isAutoplay = carousel.dataset.autoplay === 'true';
-  const interval = parseInt(carousel.dataset.interval) || 4000;
-  let timer;
+  const interval = parseInt(carousel.dataset.interval, 10) || 5000;
+  const motionQuery = typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null;
 
-  const goToSlide = (idx) => {
-    currentIdx = idx;
-    if (currentIdx < 0) currentIdx = slideCount - 1;
-    if (currentIdx >= slideCount) currentIdx = 0;
-    
-    track.style.transform = `translateX(-${currentIdx * 100}%)`;
-    dots.forEach(d => d.classList.remove('is-active'));
-    dots[currentIdx].classList.add('is-active');
-  };
+  const isReducedMotion = () => Boolean(motionQuery && motionQuery.matches);
 
-  if (prev) prev.addEventListener('click', () => { goToSlide(currentIdx - 1); resetTimer(); });
-  if (next) next.addEventListener('click', () => { goToSlide(currentIdx + 1); resetTimer(); });
-  
-  dots.forEach(dot => {
-    dot.addEventListener('click', () => {
-      goToSlide(parseInt(dot.dataset.index));
-      resetTimer();
-    });
-  });
-
-  const resetTimer = () => {
-    if (isAutoplay) {
-      clearInterval(timer);
-      timer = setInterval(() => goToSlide(currentIdx + 1), interval);
+  const stopAutoplay = () => {
+    if (__heroAutoplayTimer) {
+      clearInterval(__heroAutoplayTimer);
+      __heroAutoplayTimer = null;
     }
   };
 
-  if (isAutoplay) {
-    timer = setInterval(() => goToSlide(currentIdx + 1), interval);
+  const goToSlide = (idx) => {
+    currentIdx = ((idx % slideCount) + slideCount) % slideCount;
+    track.style.transform = `translateX(-${currentIdx * 100}%)`;
+    dots.forEach((d, i) => {
+      const active = i === currentIdx;
+      d.classList.toggle('is-active', active);
+      d.setAttribute('aria-current', active ? 'true' : 'false');
+    });
+  };
+
+  const startAutoplay = () => {
+    stopAutoplay();
+    if (!isAutoplay || isHovered || isReducedMotion() || !document.contains(carousel)) return;
+    __heroAutoplayTimer = setInterval(() => {
+      if (!document.contains(carousel)) {
+        stopAutoplay();
+        return;
+      }
+      goToSlide(currentIdx + 1);
+    }, interval);
+  };
+
+  if (prev) {
+    prev.addEventListener('click', () => {
+      goToSlide(currentIdx - 1);
+      startAutoplay();
+    });
   }
+  if (next) {
+    next.addEventListener('click', () => {
+      goToSlide(currentIdx + 1);
+      startAutoplay();
+    });
+  }
+
+  dots.forEach((dot, i) => {
+    dot.addEventListener('click', () => {
+      const targetIdx = parseInt(dot.dataset.index, 10);
+      goToSlide(Number.isNaN(targetIdx) ? i : targetIdx);
+      startAutoplay();
+    });
+  });
+
+  carousel.addEventListener('mouseenter', () => {
+    isHovered = true;
+    stopAutoplay();
+  });
+
+  carousel.addEventListener('mouseleave', () => {
+    isHovered = false;
+    startAutoplay();
+  });
+
+  carousel.addEventListener('focusin', () => {
+    isHovered = true;
+    stopAutoplay();
+  });
+
+  carousel.addEventListener('focusout', (e) => {
+    if (!e.relatedTarget || !carousel.contains(e.relatedTarget)) {
+      isHovered = false;
+      startAutoplay();
+    }
+  });
+
+  if (motionQuery && typeof motionQuery.addEventListener === 'function') {
+    motionQuery.addEventListener('change', () => {
+      if (isReducedMotion()) stopAutoplay();
+      else startAutoplay();
+    });
+  }
+
+  goToSlide(0);
+  startAutoplay();
 }
+
+document.addEventListener('shopify:section:load', (event) => {
+  if (event && event.target && event.target.querySelector && event.target.querySelector('#heroCarousel')) {
+    initHeroCarousel(event.target);
+  }
+});
 
 /* ==============================================
    INTERSECTION OBSERVER (Fade Up)

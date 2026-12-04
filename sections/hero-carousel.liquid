@@ -1,46 +1,81 @@
 <section class="hero container">
-  <div class="hero__carousel" id="heroCarousel" data-autoplay="{% if section.settings.autoplay %}true{% else %}false{% endif %}" data-interval="{{ section.settings.autoplay_interval | times: 1000 }}">
-    
+  {%- assign slide_count = 3 -%}
+  {%- assign hero_interval = section.settings.autoplay_interval | default: 5 | times: 1000 -%}
+  <div class="hero__carousel" id="heroCarousel" data-autoplay="{% if section.settings.autoplay %}true{% else %}false{% endif %}" data-interval="{{ hero_interval }}" role="region" aria-roledescription="carousel" aria-label="Featured banners">
+
     <div class="hero__track" id="heroTrack">
-      {%- for block in section.blocks -%}
-        <div class="hero__slide" {{ block.shopify_attributes }}>
-          {%- if block.settings.link != blank -%}
-            <a href="{{ block.settings.link }}">
-          {%- endif -%}
-            
-          {%- if block.settings.image != blank -%}
-            <img 
-              src="{{ block.settings.image | image_url: width: 1920 }}" 
-              alt="{{ block.settings.image.alt | escape }}" 
-              loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
-              width="{{ block.settings.image.width }}"
-              height="{{ block.settings.image.height }}"
-            >
-          {%- else -%}
-            <div style="width: 100%; aspect-ratio: 1920/338; background: var(--gray-200); display: flex; align-items: center; justify-content: center; font-weight: 700;">1920 x 338</div>
+      {%- for i in (1..slide_count) -%}
+        {%- case i -%}
+          {%- when 1 -%}
+            {%- assign slide_img = section.settings.slide_1_image -%}
+            {%- assign slide_link = section.settings.slide_1_link -%}
+            {%- assign slide_alt = section.settings.slide_1_alt -%}
+          {%- when 2 -%}
+            {%- assign slide_img = section.settings.slide_2_image -%}
+            {%- assign slide_link = section.settings.slide_2_link -%}
+            {%- assign slide_alt = section.settings.slide_2_alt -%}
+          {%- when 3 -%}
+            {%- assign slide_img = section.settings.slide_3_image -%}
+            {%- assign slide_link = section.settings.slide_3_link -%}
+            {%- assign slide_alt = section.settings.slide_3_alt -%}
+        {%- endcase -%}
+        {%- if slide_alt != blank -%}
+          {%- assign resolved_alt = slide_alt -%}
+        {%- elsif slide_img != blank and slide_img.alt != blank -%}
+          {%- assign resolved_alt = slide_img.alt -%}
+        {%- else -%}
+          {%- assign resolved_alt = shop.name | append: ' banner slide ' | append: i -%}
+        {%- endif -%}
+
+        <div class="hero__slide" data-slide-index="{{ forloop.index0 }}">
+          {%- if slide_link != blank -%}
+            <a href="{{ slide_link }}" class="hero__slide-link">
           {%- endif -%}
 
-          {%- if block.settings.link != blank -%}
+          <div class="hero__slide-media">
+            {%- if slide_img != blank -%}
+              <img
+                srcset="{%- if slide_img.width >= 640 -%}{{ slide_img | image_url: width: 640 }} 640w,{%- endif -%}
+                  {%- if slide_img.width >= 960 -%}{{ slide_img | image_url: width: 960 }} 960w,{%- endif -%}
+                  {%- if slide_img.width >= 1280 -%}{{ slide_img | image_url: width: 1280 }} 1280w,{%- endif -%}
+                  {%- if slide_img.width >= 1600 -%}{{ slide_img | image_url: width: 1600 }} 1600w,{%- endif -%}
+                  {{ slide_img | image_url: width: 2048 }} {{ slide_img.width | default: 2048 }}w"
+                sizes="(min-width: 1440px) 1392px, calc(100vw - 48px)"
+                src="{{ slide_img | image_url: width: 2048 }}"
+                alt="{{ resolved_alt | escape }}"
+                loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                fetchpriority="{% if forloop.first %}high{% else %}auto{% endif %}"
+                decoding="async"
+                width="{{ slide_img.width | default: 2048 }}"
+                height="{{ slide_img.height | default: 682 }}"
+              >
+            {%- else -%}
+              <div class="hero__slide-placeholder">
+                <span class="hero__placeholder-badge">Slide {{ i }}</span>
+                <span class="hero__placeholder-text">2048 &times; 682 px (3:1)</span>
+              </div>
+            {%- endif -%}
+          </div>
+
+          {%- if slide_link != blank -%}
             </a>
           {%- endif -%}
         </div>
       {%- endfor -%}
     </div>
 
-    {%- if section.blocks.size > 1 -%}
-      <button class="hero__arrow hero__arrow--prev" id="heroPrev" aria-label="{{ 'accessibility.previous_slide' | t }}">
-        {% render 'icon-svg', icon: 'chevron-left' %}
-      </button>
-      <button class="hero__arrow hero__arrow--next" id="heroNext" aria-label="{{ 'accessibility.next_slide' | t }}">
-        {% render 'icon-svg', icon: 'chevron-right' %}
-      </button>
+    <button type="button" class="hero__arrow hero__arrow--prev" id="heroPrev" aria-label="{{ 'accessibility.previous_slide' | t }}">
+      {% render 'icon-svg', icon: 'chevron-left' %}
+    </button>
+    <button type="button" class="hero__arrow hero__arrow--next" id="heroNext" aria-label="{{ 'accessibility.next_slide' | t }}">
+      {% render 'icon-svg', icon: 'chevron-right' %}
+    </button>
 
-      <div class="hero__dots" id="heroDots">
-        {%- for block in section.blocks -%}
-          <button class="hero__dot {% if forloop.first %}is-active{% endif %}" data-index="{{ forloop.index0 }}" aria-label="{{ 'accessibility.slide_number' | t: number: forloop.index }}"></button>
-        {%- endfor -%}
-      </div>
-    {%- endif -%}
+    <div class="hero__dots" id="heroDots">
+      {%- for i in (1..slide_count) -%}
+        <button type="button" class="hero__dot {% if forloop.first %}is-active{% endif %}" data-index="{{ forloop.index0 }}" aria-label="{{ 'accessibility.slide_number' | t: number: i }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}"></button>
+      {%- endfor -%}
+    </div>
 
   </div>
 </section>
@@ -48,7 +83,6 @@
 {% schema %}
 {
   "name": "Hero Carousel",
-  "max_blocks": 6,
   "settings": [
     {
       "type": "checkbox",
@@ -64,36 +98,72 @@
       "max": 10,
       "step": 1,
       "unit": "s",
-      "default": 4
-    }
-  ],
-  "blocks": [
+      "default": 5
+    },
     {
-      "type": "slide",
-      "name": "Slide",
-      "settings": [
-        {
-          "type": "image_picker",
-          "id": "image",
-          "label": "Image",
-          "info": "1920 x 338px recommended for desktop"
-        },
-        {
-          "type": "url",
-          "id": "link",
-          "label": "Slide link"
-        }
-      ]
+      "type": "header",
+      "content": "Slide 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "slide_1_image",
+      "label": "Slide 1 image",
+      "info": "2048 x 682px (3:1 aspect ratio) recommended"
+    },
+    {
+      "type": "url",
+      "id": "slide_1_link",
+      "label": "Slide 1 link"
+    },
+    {
+      "type": "text",
+      "id": "slide_1_alt",
+      "label": "Slide 1 alt text"
+    },
+    {
+      "type": "header",
+      "content": "Slide 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "slide_2_image",
+      "label": "Slide 2 image",
+      "info": "2048 x 682px (3:1 aspect ratio) recommended"
+    },
+    {
+      "type": "url",
+      "id": "slide_2_link",
+      "label": "Slide 2 link"
+    },
+    {
+      "type": "text",
+      "id": "slide_2_alt",
+      "label": "Slide 2 alt text"
+    },
+    {
+      "type": "header",
+      "content": "Slide 3"
+    },
+    {
+      "type": "image_picker",
+      "id": "slide_3_image",
+      "label": "Slide 3 image",
+      "info": "2048 x 682px (3:1 aspect ratio) recommended"
+    },
+    {
+      "type": "url",
+      "id": "slide_3_link",
+      "label": "Slide 3 link"
+    },
+    {
+      "type": "text",
+      "id": "slide_3_alt",
+      "label": "Slide 3 alt text"
     }
   ],
   "presets": [
     {
-      "name": "Hero Carousel",
-      "blocks": [
-        { "type": "slide" },
-        { "type": "slide" },
-        { "type": "slide" }
-      ]
+      "name": "Hero Carousel"
     }
   ]
 }

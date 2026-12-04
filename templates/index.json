@@ -11,28 +11,18 @@
   "sections": {
     "hero": {
       "type": "hero-carousel",
-      "blocks": {
-        "slide_1": {
-          "type": "slide",
-          "settings": {
-            "image": "shopify://shop_images/ad.png",
-            "link": ""
-          }
-        },
-        "slide_3": {
-          "type": "slide",
-          "settings": {
-            "image": "shopify://shop_images/banner-ad-image.png",
-            "link": ""
-          }
-        }
-      },
-      "block_order": [
-        "slide_1"
-      ],
       "settings": {
         "autoplay": true,
-        "autoplay_interval": 4
+        "autoplay_interval": 5,
+        "slide_1_image": "shopify://shop_images/ad.png",
+        "slide_1_link": "",
+        "slide_1_alt": "",
+        "slide_2_image": "shopify://shop_images/banner-ad-image.png",
+        "slide_2_link": "",
+        "slide_2_alt": "",
+        "slide_3_image": "",
+        "slide_3_link": "",
+        "slide_3_alt": ""
       }
     },
     "category": {
