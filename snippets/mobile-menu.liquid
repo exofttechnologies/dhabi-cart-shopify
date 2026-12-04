@@ -25,17 +25,30 @@
     {%- endif -%}
     {%- assign account_url = routes.account_url -%}
     {%- assign account_url_down = account_url | downcase -%}
+    {%- assign wishlist_url = '/apps/wishlist' -%}
+    {%- assign wishlist_url_down = wishlist_url | downcase -%}
     {%- assign contact_url = pages['contact'].url | default: '/pages/contact' -%}
     {%- assign contact_url_down = contact_url | downcase -%}
     {%- assign shop_url_down = shop.url | downcase -%}
+    {%- assign has_wishlist_link = false -%}
     {%- assign has_account_link = false -%}
     {%- assign has_contact_link = false -%}
 
     {%- if configured_links != blank and configured_links.size > 0 -%}
       {%- for link in configured_links -%}
-        <a href="{{ link.url }}" class="mobile-menu__link">{{ link.title }}</a>
         {%- assign link_title_down = link.title | downcase | strip -%}
         {%- assign link_url_down = link.url | downcase | strip | remove: shop_url_down | split: '?' | first | split: '#' | first -%}
+        {%- if link_url_down == wishlist_url_down or link_url_down == '/apps/wishlist/' or link_title_down == 'wishlist' -%}
+          {%- unless has_wishlist_link -%}
+            {%- assign has_wishlist_link = true -%}
+            <a href="{{ wishlist_url }}" class="mobile-menu__link mobile-menu__link--with-icon">
+              {% render 'icon-svg', icon: 'heart' %}
+              <span>{{ link.title }}</span>
+            </a>
+          {%- endunless -%}
+        {%- else -%}
+          <a href="{{ link.url }}" class="mobile-menu__link">{{ link.title }}</a>
+        {%- endif -%}
         {%- if link_url_down == account_url_down or link_url_down == '/account' or link_url_down == '/account/' or link_url_down contains '/account/' or link_url_down contains '/customer_authentication' or link_title_down == 'account' or link_title_down == 'my account' -%}
           {%- assign has_account_link = true -%}
         {%- endif -%}
@@ -48,6 +61,12 @@
       <a href="{{ routes.all_products_collection_url }}" class="mobile-menu__link">Shop</a>
     {%- endif -%}
 
+    {%- unless has_wishlist_link -%}
+      <a href="{{ wishlist_url }}" class="mobile-menu__link mobile-menu__link--with-icon">
+        {% render 'icon-svg', icon: 'heart' %}
+        <span>{{ 'header.wishlist' | t | default: 'Wishlist' }}</span>
+      </a>
+    {%- endunless -%}
     {%- unless has_account_link -%}
       <a href="{{ account_url }}" class="mobile-menu__link">Account</a>
     {%- endunless -%}

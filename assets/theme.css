@@ -1293,6 +1293,16 @@ input { font-family: inherit; }
   transition: color 0.2s;
 }
 .mobile-menu__link:hover { color: var(--gold); }
+.mobile-menu__link--with-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mobile-menu__link--with-icon svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
 
 /* ============================================
    TOAST NOTIFICATION
@@ -1428,8 +1438,8 @@ body.is-scroll-locked {
 /* 2-Column Hero Grid */
 .pdp-hero-grid {
   display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  gap: 48px;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  gap: clamp(24px, 3.5vw, 44px);
   align-items: start;
   margin-bottom: 48px;
 }
@@ -1438,23 +1448,40 @@ body.is-scroll-locked {
 .pdp-gallery-wrap {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   position: sticky;
   top: 90px;
+  width: 100%;
+  max-width: 420px;
 }
 .pdp-main-image-card {
   background: #ECEEF0;
   border-radius: 16px;
   width: 100%;
-  height: auto;
+  height: clamp(300px, 34vw, 390px);
   position: relative;
   overflow: hidden;
-  padding: 0;
+  padding: 16px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .pdp-main-image-card img {
   width: 100%;
-  height: auto;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
   display: block;
+}
+.pdp-main-image-card .hfy-gallery-heart {
+  top: 10px;
+  z-index: 5;
+}
+.pdp-main-image-card .hfy-gallery-heart[data-pos="right"] {
+  right: 10px;
 }
 /* Hide Heartify's separate inline PDP button below Add to Cart while keeping .hfy-gallery-heart active */
 .hfy-block[data-hfy-auto-main] {
@@ -1463,15 +1490,16 @@ body.is-scroll-locked {
 
 .pdp-thumbs-row {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
 }
 .pdp-thumb-item {
   background: #ECEEF0;
   border-radius: 12px;
   border: 2px solid transparent;
-  padding: 0;
-  aspect-ratio: 1 / 1;
+  padding: 4px;
+  width: 100%;
+  height: 76px;
   overflow: hidden;
   cursor: pointer;
   display: flex;
@@ -2150,8 +2178,9 @@ body.is-scroll-locked {
   .deals-grid { grid-template-columns: 1fr 1fr; }
   .deals-grid > :last-child { grid-column: 1 / -1; }
   .footer__sections-grid { grid-template-columns: repeat(2, 1fr); }
-  .pdp-hero-grid { grid-template-columns: 1fr; gap: 32px; }
-  .pdp-gallery-wrap { position: static; }
+  .pdp-hero-grid { grid-template-columns: 1fr; gap: 24px; }
+  .pdp-gallery-wrap { position: static; max-width: 400px; margin: 0 auto; gap: 12px; }
+  .pdp-main-image-card { height: clamp(260px, 42vw, 340px); padding: 14px; }
 }
 
 @media (max-width: 640px) {
@@ -2326,6 +2355,28 @@ body.is-scroll-locked {
     max-width: 100%;
     min-width: 0;
     flex: 1;
+  }
+  .pdp-hero-grid {
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .pdp-gallery-wrap {
+    max-width: 100%;
+    gap: 10px;
+  }
+  .pdp-main-image-card {
+    height: clamp(220px, 56vw, 270px);
+    max-height: 270px;
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .pdp-thumbs-row {
+    gap: 8px;
+  }
+  .pdp-thumb-item {
+    height: 58px;
+    border-radius: 10px;
+    padding: 3px;
   }
 
   /* Mobile Product Card */
@@ -2511,6 +2562,22 @@ body.is-scroll-locked {
   }
   .pdp-related-track {
     grid-auto-columns: minmax(170px, 1fr);
+  }
+  .pdp-main-image-card {
+    height: clamp(195px, 54vw, 235px);
+    max-height: 235px;
+    padding: 10px;
+  }
+  .pdp-main-image-card .hfy-gallery-heart {
+    width: 38px;
+    height: 38px;
+    top: 8px;
+  }
+  .pdp-main-image-card .hfy-gallery-heart[data-pos="right"] {
+    right: 8px;
+  }
+  .pdp-thumb-item {
+    height: 52px;
   }
   .product-card {
     padding: 10px 8px 12px;

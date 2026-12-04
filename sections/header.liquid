@@ -64,6 +64,11 @@
         <span>{{ 'header.orders' | t }}</span>
       </a>
 
+      <a href="/apps/wishlist" class="header__action header__action--wishlist" aria-label="{{ 'header.wishlist' | t | default: 'Wishlist' }}">
+        <span>{{ 'header.wishlist' | t | default: 'Wishlist' }}</span>
+        {% render 'icon-svg', icon: 'heart' %}
+      </a>
+
       <button type="button" class="header__action" id="cartToggle">
         <span>{{ 'header.cart' | t }}</span>
         {% render 'icon-svg', icon: 'cart' %}

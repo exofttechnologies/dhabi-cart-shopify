@@ -64,6 +64,11 @@ function initMobileMenu() {
   if (toggleBtn) toggleBtn.addEventListener('click', openMenu);
   if (catBtn) catBtn.addEventListener('click', openMenu);
   if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+  if (menu) {
+    menu.querySelectorAll('.mobile-menu__link').forEach(link => {
+      link.addEventListener('click', closeMenu);
+    });
+  }
   if (overlay) overlay.addEventListener('click', () => {
     closeMenu();
     // Also close cart if open
