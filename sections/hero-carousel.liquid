@@ -47,12 +47,12 @@
                 fetchpriority="{% if forloop.first %}high{% else %}auto{% endif %}"
                 decoding="async"
                 width="{{ slide_img.width | default: 2048 }}"
-                height="{{ slide_img.height | default: 682 }}"
+                height="{{ slide_img.height | default: 360 }}"
               >
             {%- else -%}
               <div class="hero__slide-placeholder">
                 <span class="hero__placeholder-badge">Slide {{ i }}</span>
-                <span class="hero__placeholder-text">2048 &times; 682 px (3:1)</span>
+                <span class="hero__placeholder-text">2048 &times; 360 px desktop &middot; 2048 &times; 682 px (3:1) mobile</span>
               </div>
             {%- endif -%}
           </div>
@@ -108,7 +108,7 @@
       "type": "image_picker",
       "id": "slide_1_image",
       "label": "Slide 1 image",
-      "info": "2048 x 682px (3:1 aspect ratio) recommended"
+      "info": "Desktop: 2048 x 360px (5.7:1 aspect ratio). Mobile uses 3:1 (2048 x 682px container ratio) without cropping."
     },
     {
       "type": "url",
@@ -128,7 +128,7 @@
       "type": "image_picker",
       "id": "slide_2_image",
       "label": "Slide 2 image",
-      "info": "2048 x 682px (3:1 aspect ratio) recommended"
+      "info": "Desktop: 2048 x 360px (5.7:1 aspect ratio). Mobile uses 3:1 (2048 x 682px container ratio) without cropping."
     },
     {
       "type": "url",
@@ -148,7 +148,7 @@
       "type": "image_picker",
       "id": "slide_3_image",
       "label": "Slide 3 image",
-      "info": "2048 x 682px (3:1 aspect ratio) recommended"
+      "info": "Desktop: 2048 x 360px (5.7:1 aspect ratio). Mobile uses 3:1 (2048 x 682px container ratio) without cropping."
     },
     {
       "type": "url",
