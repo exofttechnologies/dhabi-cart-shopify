@@ -13,7 +13,7 @@
       "type": "hero-carousel",
       "settings": {
         "autoplay": true,
-        "autoplay_interval": 5,
+        "autoplay_interval": 4,
         "slide_1_desktop_image": "shopify://shop_images/signal-2026-12-04-19-48-37-168_002.jpg",
         "slide_1_image": "shopify://shop_images/Drive_Smarter_Stay_Connected.png",
         "slide_1_link": "",
