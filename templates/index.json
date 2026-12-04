@@ -39,19 +39,19 @@
             "link": ""
           }
         },
-        "cat_2": {
-          "type": "category",
-          "settings": {
-            "image": "shopify://shop_images/car_holder_png.png",
-            "label": "Car Chargers",
-            "link": ""
-          }
-        },
         "cat_3": {
           "type": "category",
           "settings": {
             "image": "shopify://shop_images/adapter_png.png",
             "label": "Wall Chargers",
+            "link": ""
+          }
+        },
+        "cat_2": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/car_holder_png.png",
+            "label": "Car Chargers",
             "link": ""
           }
         },
@@ -78,15 +78,33 @@
             "label": "Power Socket",
             "link": ""
           }
+        },
+        "category_dHQ8m6": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/EcoWoltt_300_Carbon-Fibre_Car_Charger.png",
+            "label": "Category",
+            "link": ""
+          }
+        },
+        "category_fGCdaY": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/ecoWoltt_200_20WChargerandCable.png",
+            "label": "Category",
+            "link": ""
+          }
         }
       },
       "block_order": [
         "cat_1",
-        "cat_2",
         "cat_3",
+        "cat_2",
         "cat_4",
         "cat_6",
-        "cat_8"
+        "cat_8",
+        "category_dHQ8m6",
+        "category_fGCdaY"
       ],
       "settings": {}
     },
