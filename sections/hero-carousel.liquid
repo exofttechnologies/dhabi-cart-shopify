@@ -7,22 +7,32 @@
       {%- for i in (1..slide_count) -%}
         {%- case i -%}
           {%- when 1 -%}
-            {%- assign slide_img = section.settings.slide_1_image -%}
+            {%- assign slide_desktop_img = section.settings.slide_1_desktop_image -%}
+            {%- assign slide_mobile_img = section.settings.slide_1_image -%}
             {%- assign slide_link = section.settings.slide_1_link -%}
             {%- assign slide_alt = section.settings.slide_1_alt -%}
           {%- when 2 -%}
-            {%- assign slide_img = section.settings.slide_2_image -%}
+            {%- assign slide_desktop_img = section.settings.slide_2_desktop_image -%}
+            {%- assign slide_mobile_img = section.settings.slide_2_image -%}
             {%- assign slide_link = section.settings.slide_2_link -%}
             {%- assign slide_alt = section.settings.slide_2_alt -%}
           {%- when 3 -%}
-            {%- assign slide_img = section.settings.slide_3_image -%}
+            {%- assign slide_desktop_img = section.settings.slide_3_desktop_image -%}
+            {%- assign slide_mobile_img = section.settings.slide_3_image -%}
             {%- assign slide_link = section.settings.slide_3_link -%}
             {%- assign slide_alt = section.settings.slide_3_alt -%}
         {%- endcase -%}
+        {%- assign fallback_img = slide_mobile_img | default: slide_desktop_img -%}
+        {%- assign has_desktop_img = false -%}
+        {%- if slide_desktop_img != blank -%}
+          {%- assign has_desktop_img = true -%}
+        {%- endif -%}
         {%- if slide_alt != blank -%}
           {%- assign resolved_alt = slide_alt -%}
-        {%- elsif slide_img != blank and slide_img.alt != blank -%}
-          {%- assign resolved_alt = slide_img.alt -%}
+        {%- elsif slide_desktop_img != blank and slide_desktop_img.alt != blank -%}
+          {%- assign resolved_alt = slide_desktop_img.alt -%}
+        {%- elsif slide_mobile_img != blank and slide_mobile_img.alt != blank -%}
+          {%- assign resolved_alt = slide_mobile_img.alt -%}
         {%- else -%}
           {%- assign resolved_alt = shop.name | append: ' banner slide ' | append: i -%}
         {%- endif -%}
@@ -32,23 +42,36 @@
             <a href="{{ slide_link }}" class="hero__slide-link">
           {%- endif -%}
 
-          <div class="hero__slide-media">
-            {%- if slide_img != blank -%}
-              <img
-                srcset="{%- if slide_img.width >= 640 -%}{{ slide_img | image_url: width: 640 }} 640w,{%- endif -%}
-                  {%- if slide_img.width >= 960 -%}{{ slide_img | image_url: width: 960 }} 960w,{%- endif -%}
-                  {%- if slide_img.width >= 1280 -%}{{ slide_img | image_url: width: 1280 }} 1280w,{%- endif -%}
-                  {%- if slide_img.width >= 1600 -%}{{ slide_img | image_url: width: 1600 }} 1600w,{%- endif -%}
-                  {{ slide_img | image_url: width: 2048 }} {{ slide_img.width | default: 2048 }}w"
-                sizes="(min-width: 1440px) 1392px, calc(100vw - 48px)"
-                src="{{ slide_img | image_url: width: 2048 }}"
-                alt="{{ resolved_alt | escape }}"
-                loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
-                fetchpriority="{% if forloop.first %}high{% else %}auto{% endif %}"
-                decoding="async"
-                width="{{ slide_img.width | default: 2048 }}"
-                height="{{ slide_img.height | default: 360 }}"
-              >
+          <div class="hero__slide-media{% if has_desktop_img %} hero__slide-media--has-desktop{% elsif fallback_img != blank %} hero__slide-media--fallback{% endif %}"{% if has_desktop_img == false and fallback_img != blank %} style="--hero-desktop-ratio: {{ fallback_img.width | default: 2048 }} / {{ fallback_img.height | default: 682 }};"{% endif %}>
+            {%- if fallback_img != blank -%}
+              <picture class="hero__picture">
+                {%- if has_desktop_img -%}
+                  <source
+                    media="(min-width: 769px)"
+                    srcset="{%- if slide_desktop_img.width >= 640 -%}{{ slide_desktop_img | image_url: width: 640 }} 640w,{%- endif -%}
+                      {%- if slide_desktop_img.width >= 960 -%}{{ slide_desktop_img | image_url: width: 960 }} 960w,{%- endif -%}
+                      {%- if slide_desktop_img.width >= 1280 -%}{{ slide_desktop_img | image_url: width: 1280 }} 1280w,{%- endif -%}
+                      {%- if slide_desktop_img.width >= 1600 -%}{{ slide_desktop_img | image_url: width: 1600 }} 1600w,{%- endif -%}
+                      {{ slide_desktop_img | image_url: width: 2048 }} {{ slide_desktop_img.width | default: 2048 }}w"
+                    sizes="(min-width: 1440px) 1392px, calc(100vw - 48px)"
+                  >
+                {%- endif -%}
+                <img
+                  srcset="{%- if fallback_img.width >= 640 -%}{{ fallback_img | image_url: width: 640 }} 640w,{%- endif -%}
+                    {%- if fallback_img.width >= 960 -%}{{ fallback_img | image_url: width: 960 }} 960w,{%- endif -%}
+                    {%- if fallback_img.width >= 1280 -%}{{ fallback_img | image_url: width: 1280 }} 1280w,{%- endif -%}
+                    {%- if fallback_img.width >= 1600 -%}{{ fallback_img | image_url: width: 1600 }} 1600w,{%- endif -%}
+                    {{ fallback_img | image_url: width: 2048 }} {{ fallback_img.width | default: 2048 }}w"
+                  sizes="{%- if has_desktop_img -%}calc(100vw - 28px){%- else -%}(min-width: 1440px) 1392px, (min-width: 769px) calc(100vw - 48px), calc(100vw - 28px){%- endif -%}"
+                  src="{{ fallback_img | image_url: width: 2048 }}"
+                  alt="{{ resolved_alt | escape }}"
+                  loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                  fetchpriority="{% if forloop.first %}high{% else %}auto{% endif %}"
+                  decoding="async"
+                  width="{{ fallback_img.width | default: 2048 }}"
+                  height="{{ fallback_img.height | default: 682 }}"
+                >
+              </picture>
             {%- else -%}
               <div class="hero__slide-placeholder">
                 <span class="hero__placeholder-badge">Slide {{ i }}</span>
@@ -106,9 +129,15 @@
     },
     {
       "type": "image_picker",
+      "id": "slide_1_desktop_image",
+      "label": "Slide 1 desktop image",
+      "info": "2048 x 360px (~5.69:1 aspect ratio) wide desktop banner recommended"
+    },
+    {
+      "type": "image_picker",
       "id": "slide_1_image",
-      "label": "Slide 1 image",
-      "info": "Desktop: 2048 x 360px (5.7:1 aspect ratio). Mobile uses 3:1 (2048 x 682px container ratio) without cropping."
+      "label": "Slide 1 mobile image (also fallback)",
+      "info": "2048 x 682px (3:1 aspect ratio) for mobile. Also used safely on desktop if no desktop banner is uploaded."
     },
     {
       "type": "url",
@@ -126,9 +155,15 @@
     },
     {
       "type": "image_picker",
+      "id": "slide_2_desktop_image",
+      "label": "Slide 2 desktop image",
+      "info": "2048 x 360px (~5.69:1 aspect ratio) wide desktop banner recommended"
+    },
+    {
+      "type": "image_picker",
       "id": "slide_2_image",
-      "label": "Slide 2 image",
-      "info": "Desktop: 2048 x 360px (5.7:1 aspect ratio). Mobile uses 3:1 (2048 x 682px container ratio) without cropping."
+      "label": "Slide 2 mobile image (also fallback)",
+      "info": "2048 x 682px (3:1 aspect ratio) for mobile. Also used safely on desktop if no desktop banner is uploaded."
     },
     {
       "type": "url",
@@ -146,9 +181,15 @@
     },
     {
       "type": "image_picker",
+      "id": "slide_3_desktop_image",
+      "label": "Slide 3 desktop image",
+      "info": "2048 x 360px (~5.69:1 aspect ratio) wide desktop banner recommended"
+    },
+    {
+      "type": "image_picker",
       "id": "slide_3_image",
-      "label": "Slide 3 image",
-      "info": "Desktop: 2048 x 360px (5.7:1 aspect ratio). Mobile uses 3:1 (2048 x 682px container ratio) without cropping."
+      "label": "Slide 3 mobile image (also fallback)",
+      "info": "2048 x 682px (3:1 aspect ratio) for mobile. Also used safely on desktop if no desktop banner is uploaded."
     },
     {
       "type": "url",
