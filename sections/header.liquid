@@ -54,7 +54,7 @@
 
     <div class="header__actions">
       {%- if shop.customer_accounts_enabled -%}
-        <a href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}" class="header__action">
+        <a href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}" class="header__action header__action--account">
           <span style="font-weight: 700;">{% if customer %}{{ customer.first_name | default: 'Account' }}{% else %}{{ 'header.log_in' | t }}{% endif %}</span>
           {% render 'icon-svg', icon: 'user' %}
         </a>

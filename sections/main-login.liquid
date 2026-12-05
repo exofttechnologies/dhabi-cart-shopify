@@ -1,53 +1,64 @@
-<div class="customer-page container section-padded">
-  <div id="recover" style="display: none;">
+{%- capture recover_form_html -%}
+  {%- form 'recover_customer_password', class: 'customer-form' -%}
+    {%- assign recover_has_activity = false -%}
+    {%- if form.posted_successfully? or form.errors -%}
+      {%- assign recover_has_activity = true -%}
+    {%- endif -%}
+    {{ form.errors | default_errors }}
+
+    {%- if form.posted_successfully? -%}
+      {%- assign recover_success = true -%}
+      <p class="form-status form-status-list form__message account-status-success" tabindex="-1" autofocus>
+        Password recovery email sent!
+      </p>
+    {%- endif -%}
+
+    <div>
+      <label for="RecoverEmail">{{ 'customer.email' | t }}</label>
+      <input type="email" name="email" id="RecoverEmail" autocomplete="email" required>
+    </div>
+
+    <button type="submit" class="customer-form__submit">{{ 'customer.submit' | t }}</button>
+
+    <div class="customer-form__footer">
+      <a href="#login" class="customer-form__link" data-auth-view="login">Cancel</a>
+    </div>
+  {%- endform -%}
+{%- endcapture -%}
+
+<div class="customer-page container section-padded" data-customer-auth{% if recover_has_activity %} data-recover-active="true"{% endif %}>
+  <div id="recover" data-recover-panel{% unless recover_has_activity %} hidden{% endunless %}>
     <h1 class="customer-page__title">{{ 'customer.reset_password' | t }}</h1>
-    <p style="text-align: center; margin-bottom: 24px; color: var(--gray-500);">We will send you an email to reset your password.</p>
-    
-    {%- form 'recover_customer_password', class: 'customer-form' -%}
+    <p class="customer-page__subtitle">We will send you an email to reset your password.</p>
+    {{ recover_form_html }}
+  </div>
+
+  <div id="login" data-login-panel{% if recover_has_activity %} hidden{% endif %}>
+    <h1 class="customer-page__title">{{ 'customer.login' | t }}</h1>
+
+    {%- form 'customer_login', class: 'customer-form' -%}
       {{ form.errors | default_errors }}
-      
-      {%- if form.posted_successfully? -%}
-        <p class="form-status form-status-list form__message" tabindex="-1" autofocus style="color: var(--success); text-align: center;">
-          Password recovery email sent!
-        </p>
+      {%- if recover_success -%}
+        <p class="form-status account-status-success">Check your email for a password reset link.</p>
       {%- endif -%}
 
       <div>
-        <label for="RecoverEmail">{{ 'customer.email' | t }}</label>
-        <input type="email" name="email" id="RecoverEmail" required>
-      </div>
-      
-      <button type="submit" class="customer-form__submit" style="margin-top: 16px;">Submit</button>
-
-      <div style="text-align: center; margin-top: 16px;">
-        <a href="#login" class="customer-form__link" onclick="document.getElementById('recover').style.display='none'; document.getElementById('login').style.display='block'; return false;">Cancel</a>
-      </div>
-    {%- endform -%}
-  </div>
-
-  <div id="login">
-    <h1 class="customer-page__title">{{ 'customer.login' | t }}</h1>
-    
-    {%- form 'customer_login', class: 'customer-form' -%}
-      {{ form.errors | default_errors }}
-      
-      <div>
         <label for="CustomerEmail">{{ 'customer.email' | t }}</label>
-        <input type="email" name="customer[email]" id="CustomerEmail" required>
+        <input type="email" name="customer[email]" id="CustomerEmail" autocomplete="email" required>
       </div>
-      
+
       <div>
         <label for="CustomerPassword">{{ 'customer.password' | t }}</label>
-        <input type="password" name="customer[password]" id="CustomerPassword" required>
+        <input type="password" name="customer[password]" id="CustomerPassword" autocomplete="current-password" required>
       </div>
-      
-      <div style="display: flex; justify-content: flex-end; margin-top: -8px;">
-        <a href="#recover" class="customer-form__link" style="font-size: 0.8rem; font-weight: 500;" onclick="document.getElementById('login').style.display='none'; document.getElementById('recover').style.display='block'; return false;">{{ 'customer.forgot_password' | t }}</a>
+
+      <div class="customer-form__forgot-row">
+        <a href="#recover" class="customer-form__link customer-form__link--subtle" data-auth-view="recover">{{ 'customer.forgot_password' | t }}</a>
       </div>
 
       <button type="submit" class="customer-form__submit">{{ 'customer.submit' | t }}</button>
 
-      <div style="text-align: center; margin-top: 16px;">
+      <div class="customer-form__footer">
         <a href="{{ routes.account_register_url }}" class="customer-form__link">{{ 'customer.register' | t }}</a>
       </div>
     {%- endform -%}

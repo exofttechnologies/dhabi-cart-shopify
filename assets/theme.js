@@ -9,6 +9,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initIntersectionObserver();
   initPDP();
   initVariantSwatches();
+  initCustomerAuth();
+  initCustomerAddresses();
 });
 
 /* ==============================================
@@ -477,6 +479,12 @@ document.addEventListener('shopify:section:load', (event) => {
   if (event.target.querySelector('#mobileMenu')) {
     initMobileMenu(event.target);
   }
+  if (event.target.querySelector('[data-customer-auth]')) {
+    initCustomerAuth(event.target);
+  }
+  if (event.target.querySelector('[data-address-edit-toggle], [data-address-country], [data-address-delete-form]')) {
+    initCustomerAddresses(event.target);
+  }
 });
 
 /* ==============================================
@@ -695,4 +703,118 @@ function formatMoney(cents) {
   const formattedNum = num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\.00$/, '');
   const dirhamSymbol = `<span class="dirham-symbol" aria-label="AED"><svg class="dirham-svg" viewBox="0 0 100 110" width="0.95em" height="1.05em" fill="currentColor" style="vertical-align: -0.15em; display: inline-block; flex-shrink: 0;"><path fill-rule="evenodd" d="M 12 0 C 18 5 22 10 24 16 L 24 94 C 22 100 18 105 12 110 L 48 110 C 80 110 98 86 98 55 C 98 24 80 0 48 0 Z M 38 16 L 48 16 C 68 16 80 33 80 55 C 80 77 68 94 48 94 L 38 94 Z"/><path d="M 0 38 C 7 38 13 41 20 46 L 80 46 C 87 41 93 38 100 38 C 98 44 94 48 88 51 C 94 54 98 58 100 64 C 93 64 87 61 80 56 L 20 56 C 13 61 7 64 0 64 C 2 58 6 54 12 51 C 6 48 2 44 0 38 Z" transform="translate(0, -5) scale(1, 0.7)"/><path d="M 0 38 C 7 38 13 41 20 46 L 80 46 C 87 41 93 38 100 38 C 98 44 94 48 88 51 C 94 54 98 58 100 64 C 93 64 87 61 80 56 L 20 56 C 13 61 7 64 0 64 C 2 58 6 54 12 51 C 6 48 2 44 0 38 Z" transform="translate(0, 18) scale(1, 0.7)"/></svg></span>`;
   return `${dirhamSymbol} ${formattedNum}`;
+}
+
+/* ==============================================
+   CUSTOMER LOGIN & PASSWORD RECOVERY TOGGLE
+   ============================================== */
+function initCustomerAuth(root = document) {
+  const scope = root && root.querySelector ? root : document;
+  const container = scope.querySelector('[data-customer-auth]');
+  if (!container || container.dataset.authInitialized === 'true') return;
+  container.dataset.authInitialized = 'true';
+
+  const loginPanel = container.querySelector('[data-login-panel]');
+  const recoverPanel = container.querySelector('[data-recover-panel]');
+  if (!loginPanel || !recoverPanel) return;
+
+  const setView = (view) => {
+    const showRecover = view === 'recover';
+    loginPanel.hidden = showRecover;
+    recoverPanel.hidden = !showRecover;
+  };
+
+  container.querySelectorAll('[data-auth-view]').forEach((trigger) => {
+    trigger.addEventListener('click', (e) => {
+      const targetView = trigger.dataset.authView;
+      if (!targetView) return;
+      if (typeof e.preventDefault === 'function') e.preventDefault();
+      setView(targetView);
+      const focusInput = (targetView === 'recover' ? recoverPanel : loginPanel).querySelector('input');
+      if (focusInput && typeof focusInput.focus === 'function') focusInput.focus();
+    });
+  });
+
+  const initialHash = typeof window.location === 'object' && window.location ? window.location.hash : '';
+  if (container.dataset.recoverActive === 'true' || initialHash === '#recover') {
+    setView('recover');
+  } else {
+    setView('login');
+  }
+
+  if (!window.__customerAuthHashBound && typeof window.addEventListener === 'function') {
+    window.__customerAuthHashBound = true;
+    window.addEventListener('hashchange', () => {
+      const activeContainer = document.querySelector('[data-customer-auth]');
+      if (!activeContainer) return;
+      const login = activeContainer.querySelector('[data-login-panel]');
+      const recover = activeContainer.querySelector('[data-recover-panel]');
+      if (!login || !recover) return;
+      const showRecover = window.location.hash === '#recover';
+      login.hidden = showRecover;
+      recover.hidden = !showRecover;
+    });
+  }
+}
+
+/* ==============================================
+   CUSTOMER ADDRESS MANAGEMENT
+   ============================================== */
+function initCustomerAddresses(root = document) {
+  const scope = root && root.querySelectorAll ? root : document;
+
+  scope.querySelectorAll('[data-address-country]').forEach((select) => {
+    if (select.dataset.countryInitialized === 'true') return;
+    select.dataset.countryInitialized = 'true';
+    const def = select.dataset.default;
+    if (!def) return;
+    const match = Array.from(select.options || []).find((opt) => opt.value === def || opt.text === def);
+    if (match) {
+      match.selected = true;
+      select.value = match.value;
+    }
+  });
+
+  scope.querySelectorAll('[data-address-edit-toggle]').forEach((btn) => {
+    if (btn.dataset.addressBound === 'true') return;
+    btn.dataset.addressBound = 'true';
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.addressEditToggle;
+      const panel = document.getElementById(`EditAddress_${id}`);
+      if (!panel) return;
+      const nextExpanded = panel.hidden;
+      panel.hidden = !nextExpanded;
+      btn.setAttribute('aria-expanded', nextExpanded ? 'true' : 'false');
+      if (nextExpanded) {
+        const firstInput = panel.querySelector('input:not([type="hidden"]), select');
+        if (firstInput && typeof firstInput.focus === 'function') firstInput.focus();
+      }
+    });
+  });
+
+  scope.querySelectorAll('[data-address-edit-cancel]').forEach((btn) => {
+    if (btn.dataset.addressCancelBound === 'true') return;
+    btn.dataset.addressCancelBound = 'true';
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.addressEditCancel;
+      const panel = document.getElementById(`EditAddress_${id}`);
+      const toggle = document.querySelector(`[data-address-edit-toggle="${id}"]`);
+      if (panel) panel.hidden = true;
+      if (toggle) {
+        toggle.setAttribute('aria-expanded', 'false');
+        if (typeof toggle.focus === 'function') toggle.focus();
+      }
+    });
+  });
+
+  scope.querySelectorAll('[data-address-delete-form]').forEach((form) => {
+    if (form.dataset.addressDeleteBound === 'true') return;
+    form.dataset.addressDeleteBound = 'true';
+    form.addEventListener('submit', (e) => {
+      const msg = form.dataset.confirmMessage || 'Are you sure you want to delete this address?';
+      if (typeof window.confirm === 'function' && !window.confirm(msg)) {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+      }
+    });
+  });
 }

@@ -1,69 +1,126 @@
-<div class="container section-padded" style="padding: 48px 0; max-width: 900px; margin: 0 auto;">
-  <div style="margin-bottom: 32px;">
-    <a href="{{ routes.account_url }}" style="font-size: 0.85rem; font-weight: 600; color: var(--gray-500); display: inline-flex; align-items: center; gap: 4px; margin-bottom: 12px;">{% render 'icon-svg', icon: 'chevron-left' %} Back to Account</a>
-    <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--navy);">Order {{ order.name }}</h1>
-    <p style="color: var(--gray-500); margin-top: 4px;">Placed on {{ order.created_at | date: format: 'date_at_time' }}</p>
+<div class="account-dashboard container section-padded">
+  <div class="account-back-wrap">
+    <a href="{{ routes.account_url }}" class="account-back-link">
+      {% render 'icon-svg', icon: 'chevron-left' %} Back to Account
+    </a>
   </div>
 
-  <div style="display: grid; grid-template-columns: 1fr 320px; gap: 40px;">
+  <div class="account-header">
     <div>
-      <table style="width: 100%; border-collapse: collapse; text-align: left;">
-        <thead>
-          <tr style="border-bottom: 2px solid var(--gray-200);">
-            <th style="padding: 12px 0;">Product</th>
-            <th style="text-align: center;">Price</th>
-            <th style="text-align: center;">Quantity</th>
-            <th style="text-align: right;">Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          {%- for line_item in order.line_items -%}
-            <tr style="border-bottom: 1px solid var(--gray-100);">
-              <td style="padding: 16px 0; display: flex; gap: 12px; align-items: center;">
-                {%- if line_item.image -%}
-                  <img src="{{ line_item.image | image_url: width: 80 }}" alt="{{ line_item.title | escape }}" width="{{ line_item.image.width }}" height="{{ line_item.image.height }}" style="width: 60px; height: 60px; object-fit: contain; border: 1px solid var(--gray-200); border-radius: 6px;" loading="lazy">
-                {%- endif -%}
-                <div>
-                  <a href="{{ line_item.product.url }}" style="font-weight: 600; color: var(--navy);">{{ line_item.title }}</a>
-                  {%- if line_item.variant.title != 'Default Title' -%}
-                    <div style="font-size: 0.8rem; color: var(--gray-500);">{{ line_item.variant.title }}</div>
-                  {%- endif -%}
-                </div>
-              </td>
-              <td style="text-align: center;">{{ line_item.price | money }}</td>
-              <td style="text-align: center;">{{ line_item.quantity }}</td>
-              <td style="text-align: right; font-weight: 700;">{{ line_item.final_line_price | money }}</td>
-            </tr>
-          {%- endfor -%}
-        </tbody>
-        <tfoot>
-          <tr>
-            <td colspan="3" style="padding: 16px 0; text-align: right; color: var(--gray-600);">Subtotal</td>
-            <td style="text-align: right; font-weight: 600;">{{ order.line_items_subtotal_price | money }}</td>
-          </tr>
-          <tr>
-            <td colspan="3" style="padding: 8px 0; text-align: right; color: var(--gray-600);">Shipping ({{ order.shipping_method.title }})</td>
-            <td style="text-align: right; font-weight: 600;">{{ order.shipping_price | money }}</td>
-          </tr>
-          <tr>
-            <td colspan="3" style="padding: 16px 0; text-align: right; font-size: 1.1rem; font-weight: 800; color: var(--navy);">Total</td>
-            <td style="text-align: right; font-size: 1.1rem; font-weight: 800; color: var(--navy);">{{ order.total_price | money }}</td>
-          </tr>
-        </tfoot>
-      </table>
+      <h1 class="account-title">Order {{ order.name }}</h1>
+      <p class="account-subtitle">Placed on {{ order.created_at | date: format: 'date_at_time' }}</p>
+    </div>
+    <div class="account-header__actions">
+      <span class="status-pill status-pill--{{ order.fulfillment_status | default: 'unfulfilled' }}">
+        {{ order.fulfillment_status_label }}
+      </span>
+      <a href="/apps/wishlist" class="account-btn account-btn--outline">
+        {{ 'customer.wishlist.title' | t }}
+      </a>
+    </div>
+  </div>
+
+  <div class="account-grid">
+    <div class="account-main">
+      <div class="account-card">
+        <div class="account-card__header">
+          <h2 class="account-card__title">Order Items</h2>
+          <span class="account-badge">{{ order.item_count }} Items</span>
+        </div>
+        <div class="account-card__body order-table-wrap">
+          <table class="order-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th class="order-table__num">Price</th>
+                <th class="order-table__num">Qty</th>
+                <th class="order-table__right">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {%- for line_item in order.line_items -%}
+                <tr>
+                  <td>
+                    <div class="order-line-item">
+                      {%- if line_item.image -%}
+                        <img
+                          src="{{ line_item.image | image_url: width: 120 }}"
+                          alt="{{ line_item.title | escape }}"
+                          width="{{ line_item.image.width }}"
+                          height="{{ line_item.image.height }}"
+                          class="order-line-item__img"
+                          loading="lazy"
+                        >
+                      {%- endif -%}
+                      <div>
+                        {%- if line_item.product.url != blank -%}
+                          <a href="{{ line_item.product.url }}" class="order-line-item__title">{{ line_item.title }}</a>
+                        {%- else -%}
+                          <span class="order-line-item__title">{{ line_item.title }}</span>
+                        {%- endif -%}
+                        {%- unless line_item.variant.title == 'Default Title' or line_item.variant.title == blank -%}
+                          <div class="order-line-item__variant">{{ line_item.variant.title }}</div>
+                        {%- endunless -%}
+                        {%- if line_item.fulfillment.tracking_url -%}
+                          <a href="{{ line_item.fulfillment.tracking_url }}" class="order-line-item__track" target="_blank" rel="noopener">
+                            Track shipment{% if line_item.fulfillment.tracking_number %} #{{ line_item.fulfillment.tracking_number }}{% endif %}
+                          </a>
+                        {%- endif -%}
+                      </div>
+                    </div>
+                  </td>
+                  <td class="order-table__num">{{ line_item.price | money }}</td>
+                  <td class="order-table__num">{{ line_item.quantity }}</td>
+                  <td class="order-table__right order-table__strong">{{ line_item.final_line_price | money }}</td>
+                </tr>
+              {%- endfor -%}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3" class="order-table__right">Subtotal</td>
+                <td class="order-table__right order-table__strong">{{ order.line_items_subtotal_price | money }}</td>
+              </tr>
+              {%- for shipping_method in order.shipping_methods -%}
+                <tr>
+                  <td colspan="3" class="order-table__right">Shipping ({{ shipping_method.title }})</td>
+                  <td class="order-table__right order-table__strong">{{ shipping_method.price | money }}</td>
+                </tr>
+              {%- endfor -%}
+              {%- if order.total_discounts > 0 -%}
+                <tr>
+                  <td colspan="3" class="order-table__right">Discounts</td>
+                  <td class="order-table__right">-{{ order.total_discounts | money }}</td>
+                </tr>
+              {%- endif -%}
+              <tr class="order-table__total-row">
+                <td colspan="3" class="order-table__right">Total</td>
+                <td class="order-table__right">{{ order.total_price | money }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
     </div>
 
-    <div>
-      <h2 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 16px;">Billing Address</h2>
-      <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 20px; font-size: 0.9rem; line-height: 1.6; margin-bottom: 24px;">
-        <p style="font-weight: 700;">Payment Status: {{ order.financial_status_label }}</p>
-        <div style="margin-top: 12px;">{{ order.billing_address | format_address }}</div>
+    <div class="account-sidebar">
+      <div class="account-card">
+        <div class="account-card__header">
+          <h2 class="account-card__title">Billing Address</h2>
+        </div>
+        <div class="account-card__body">
+          <p class="order-status-line">Payment Status: <strong>{{ order.financial_status_label }}</strong></p>
+          <div class="account-address-text">{{ order.billing_address | format_address }}</div>
+        </div>
       </div>
-      
-      <h2 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 16px;">Shipping Address</h2>
-      <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 20px; font-size: 0.9rem; line-height: 1.6;">
-        <p style="font-weight: 700;">Fulfillment Status: {{ order.fulfillment_status_label }}</p>
-        <div style="margin-top: 12px;">{{ order.shipping_address | format_address }}</div>
+
+      <div class="account-card account-card--spaced">
+        <div class="account-card__header">
+          <h2 class="account-card__title">Shipping Address</h2>
+        </div>
+        <div class="account-card__body">
+          <p class="order-status-line">Fulfillment Status: <strong>{{ order.fulfillment_status_label }}</strong></p>
+          <div class="account-address-text">{{ order.shipping_address | format_address }}</div>
+        </div>
       </div>
     </div>
   </div>

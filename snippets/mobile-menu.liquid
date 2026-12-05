@@ -79,8 +79,12 @@
       {%- endif -%}
     {%- endfor -%}
 
-    {%- assign account_url = routes.account_url -%}
-    {%- assign account_url_down = account_url | downcase -%}
+    {%- if customer -%}
+      {%- assign account_url = routes.account_url -%}
+    {%- else -%}
+      {%- assign account_url = routes.account_login_url | default: routes.account_url -%}
+    {%- endif -%}
+    {%- assign account_url_down = routes.account_url | downcase -%}
     {%- assign wishlist_url = '/apps/wishlist' -%}
     {%- assign wishlist_url_down = wishlist_url | downcase -%}
     {%- assign contact_url = pages['contact'].url | default: '/pages/contact' -%}
@@ -261,6 +265,11 @@
           <a href="{{ contact_url }}" class="mobile-menu__link">Contact Us</a>
         </li>
       {%- endunless -%}
+      {%- if customer -%}
+        <li class="mobile-menu__item">
+          <a href="{{ routes.account_logout_url }}" class="mobile-menu__link">{{ 'customer.logout' | t }}</a>
+        </li>
+      {%- endif -%}
     </ul>
   </nav>
 </div>

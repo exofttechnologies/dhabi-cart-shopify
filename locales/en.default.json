@@ -108,7 +108,34 @@
     "last_name": "Last Name",
     "submit": "Submit",
     "forgot_password": "Forgot your password?",
-    "reset_password": "Reset Password"
+    "reset_password": "Reset Password",
+    "profile": {
+      "title": "My Profile",
+      "name": "Full Name",
+      "email": "Email Address",
+      "phone": "Phone",
+      "orders_count": "Total Orders",
+      "edit_in_account": "Manage Profile & Addresses"
+    },
+    "wishlist": {
+      "title": "My Wishlist",
+      "subtitle": "Saved favorites waiting in your wishlist.",
+      "view_all": "View My Wishlist"
+    },
+    "addresses": {
+      "title": "Your Addresses",
+      "subtitle": "Manage and add your shipping & billing addresses",
+      "add_new": "Add New Address",
+      "edit_address": "Edit Address",
+      "edit": "Edit",
+      "delete": "Delete",
+      "delete_confirm": "Are you sure you want to delete this address?",
+      "set_default": "Set as default address",
+      "set_default_action": "Set as Default",
+      "update": "Update Address",
+      "cancel": "Cancel",
+      "default": "Default"
+    }
   },
   "footer": {
     "brand_description": "UAE and Beyond! Established as a prominent and rapidly growing online mobile accessories platform in the region. Official destination for Eco Woltt power banks, fast car chargers, holders, audio gear, and protection.",

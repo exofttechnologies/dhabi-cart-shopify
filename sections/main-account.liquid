@@ -1,17 +1,17 @@
 <div class="account-dashboard container section-padded">
-  
+
   {%- comment -%} DASHBOARD HEADER / PROFILE BANNER {%- endcomment -%}
   <div class="account-header">
     <div class="account-header__user">
-      <div class="account-avatar">
+      <div class="account-avatar" aria-hidden="true">
         {{ customer.first_name | slice: 0 | upcase | default: 'U' }}
       </div>
       <div>
-        <h1 class="account-title">Hello, {{ customer.first_name | default: 'Customer' }}</h1>
+        <h1 class="account-title">Hello, {{ customer.name | default: customer.first_name | default: 'Customer' }}</h1>
         <p class="account-subtitle">{{ customer.email }}</p>
       </div>
     </div>
-    
+
     <div class="account-header__actions">
       <a href="{{ routes.all_products_collection_url }}" class="account-btn account-btn--primary">
         Shop Now
@@ -24,7 +24,7 @@
 
   {%- comment -%} DASHBOARD GRID {%- endcomment -%}
   <div class="account-grid">
-    
+
     {%- comment -%} LEFT COLUMN: ORDER HISTORY {%- endcomment -%}
     <div class="account-main">
       <div class="account-card">
@@ -34,56 +34,106 @@
         </div>
 
         <div class="account-card__body">
-          {%- if customer.orders.size > 0 -%}
-            <div class="account-orders-list">
-              {%- for order in customer.orders -%}
-                <div class="account-order-item">
-                  <div class="account-order-item__info">
-                    <div class="account-order-item__id">
-                      <a href="{{ order.customer_url }}">Order {{ order.name }}</a>
+          {%- paginate customer.orders by 20 -%}
+            {%- if customer.orders.size > 0 -%}
+              <div class="account-orders-list">
+                {%- for order in customer.orders -%}
+                  <div class="account-order-item">
+                    <div class="account-order-item__info">
+                      <div class="account-order-item__id">
+                        <a href="{{ order.customer_url }}">Order {{ order.name }}</a>
+                      </div>
+                      <div class="account-order-item__date">{{ order.created_at | date: "%b %d, %Y" }}</div>
                     </div>
-                    <div class="account-order-item__date">{{ order.created_at | date: "%b %d, %Y" }}</div>
-                  </div>
 
-                  <div class="account-order-item__status">
-                    <span class="status-pill status-pill--{{ order.fulfillment_status | default: 'unfulfilled' }}">
-                      {{ order.fulfillment_status_label }}
-                    </span>
-                  </div>
+                    <div class="account-order-item__status">
+                      <span class="status-pill status-pill--{{ order.fulfillment_status | default: 'unfulfilled' }}">
+                        {{ order.fulfillment_status_label }}
+                      </span>
+                    </div>
 
-                  <div class="account-order-item__total">
-                    {% render 'dirham-symbol' %} {{ order.total_price | money_without_currency | remove: '.00' }}
-                  </div>
+                    <div class="account-order-item__total">
+                      {% render 'dirham-symbol' %} {{ order.total_price | money_without_currency | remove: '.00' }}
+                    </div>
 
-                  <div class="account-order-item__action">
-                    <a href="{{ order.customer_url }}" class="account-btn account-btn--outline">
-                      View Details
-                    </a>
+                    <div class="account-order-item__action">
+                      <a href="{{ order.customer_url }}" class="account-btn account-btn--outline">
+                        View Details
+                      </a>
+                    </div>
                   </div>
-                </div>
-              {%- endfor -%}
-            </div>
-          {%- else -%}
-            <div class="account-empty-state">
-              <div class="account-empty-icon">
-                {% render 'icon-svg', icon: 'cart' %}
+                {%- endfor -%}
               </div>
-              <h3 class="account-empty-title">Ready to shop?</h3>
-              <p class="account-empty-desc">You haven't placed any orders yet. Explore our latest electronics and accessories.</p>
-              <a href="{{ routes.all_products_collection_url }}" class="account-btn account-btn--primary">
-                Explore Products
-              </a>
-            </div>
-          {%- endif -%}
+
+              {%- if paginate.pages > 1 -%}
+                <div class="pagination" style="margin-top: 20px;">
+                  {%- if paginate.previous -%}
+                    <a href="{{ paginate.previous.url }}" class="pagination__item" aria-label="{{ 'pagination.previous' | t }}">
+                      {% render 'icon-svg', icon: 'chevron-left' %}
+                    </a>
+                  {%- endif -%}
+                  {%- for part in paginate.parts -%}
+                    {%- if part.is_link -%}
+                      <a href="{{ part.url }}" class="pagination__item" aria-label="{{ 'pagination.page' | t: number: part.title }}">{{ part.title }}</a>
+                    {%- else -%}
+                      <span class="pagination__item{% if part.title == paginate.current_page %} is-active{% endif %}">{{ part.title }}</span>
+                    {%- endif -%}
+                  {%- endfor -%}
+                  {%- if paginate.next -%}
+                    <a href="{{ paginate.next.url }}" class="pagination__item" aria-label="{{ 'pagination.next' | t }}">
+                      {% render 'icon-svg', icon: 'chevron-right' %}
+                    </a>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+            {%- else -%}
+              <div class="account-empty-state">
+                <div class="account-empty-icon">
+                  {% render 'icon-svg', icon: 'cart' %}
+                </div>
+                <h3 class="account-empty-title">Ready to shop?</h3>
+                <p class="account-empty-desc">You haven't placed any orders yet. Explore our latest electronics and accessories.</p>
+                <a href="{{ routes.all_products_collection_url }}" class="account-btn account-btn--primary">
+                  Explore Products
+                </a>
+              </div>
+            {%- endif -%}
+          {%- endpaginate -%}
         </div>
       </div>
     </div>
 
-    {%- comment -%} RIGHT COLUMN: PROFILE & ADDRESS {%- endcomment -%}
+    {%- comment -%} RIGHT COLUMN: MY PROFILE, ADDRESSES, WISHLIST & SUPPORT {%- endcomment -%}
     <div class="account-sidebar">
       <div class="account-card">
         <div class="account-card__header">
-          <h2 class="account-card__title">Primary Address</h2>
+          <h2 class="account-card__title">{{ 'customer.profile.title' | t }}</h2>
+        </div>
+        <div class="account-card__body">
+          <dl class="account-profile-list">
+            <div class="account-profile-row">
+              <dt>{{ 'customer.profile.name' | t }}</dt>
+              <dd>{{ customer.name | default: 'Customer' }}</dd>
+            </div>
+            <div class="account-profile-row">
+              <dt>{{ 'customer.profile.email' | t }}</dt>
+              <dd>{{ customer.email | default: '—' }}</dd>
+            </div>
+            <div class="account-profile-row">
+              <dt>{{ 'customer.profile.phone' | t }}</dt>
+              <dd>{{ customer.default_address.phone | default: '—' }}</dd>
+            </div>
+            <div class="account-profile-row">
+              <dt>{{ 'customer.profile.orders_count' | t }}</dt>
+              <dd>{{ customer.orders_count }}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="account-card account-card--spaced">
+        <div class="account-card__header">
+          <h2 class="account-card__title">My Addresses</h2>
         </div>
         <div class="account-card__body">
           {%- if customer.default_address -%}
@@ -92,28 +142,42 @@
               <p class="account-address-text">
                 {{ customer.default_address.address1 }}<br>
                 {%- if customer.default_address.address2 != blank -%}{{ customer.default_address.address2 }}<br>{%- endif -%}
-                {{ customer.default_address.city }}, {{ customer.default_address.country }}<br>
+                {{ customer.default_address.city }}{% if customer.default_address.province != blank %}, {{ customer.default_address.province }}{% endif %}, {{ customer.default_address.country }}<br>
                 {%- if customer.default_address.phone != blank -%}Phone: {{ customer.default_address.phone }}{%- endif -%}
               </p>
             </div>
           {%- else -%}
-            <p style="color: var(--gray-500); font-size: 0.9rem; margin-bottom: 16px;">No default address set.</p>
+            <p class="account-muted-note">No default address set.</p>
           {%- endif -%}
 
-          <a href="{{ routes.account_addresses_url }}" class="account-btn account-btn--outline" style="width: 100%; margin-top: 12px;">
+          <a href="{{ routes.account_addresses_url }}" class="account-btn account-btn--outline account-btn--full account-btn--mt">
             Manage Addresses ({{ customer.addresses_count }})
           </a>
         </div>
       </div>
 
-      <div class="account-card" style="margin-top: 20px;">
+      <div class="account-card account-card--spaced">
+        <div class="account-card__header">
+          <h2 class="account-card__title">{{ 'customer.wishlist.title' | t }}</h2>
+        </div>
+        <div class="account-card__body">
+          <p class="account-muted-note">{{ 'customer.wishlist.subtitle' | t }}</p>
+          <a href="/apps/wishlist" class="account-btn account-btn--primary account-btn--full account-btn--gap">
+            {% render 'icon-svg', icon: 'heart' %}
+            <span>{{ 'customer.wishlist.view_all' | t }}</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="account-card account-card--spaced">
         <div class="account-card__header">
           <h2 class="account-card__title">Need Assistance?</h2>
         </div>
-        <div class="account-card__body" style="font-size: 0.88rem; color: var(--gray-600); line-height: 1.5;">
+        <div class="account-card__body account-assist-body">
           <p>Our 24/7 customer support team is always available to help with tracking and inquiries.</p>
-          <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px;">
-            <a href="mailto:{{ shop.email }}" style="font-weight: 700; color: var(--navy);">Email Support</a>
+          <div class="account-assist-links">
+            <a href="{{ pages['contact'].url | default: '/pages/contact' }}" class="account-text-link">Contact Us</a>
+            <a href="mailto:{{ shop.email }}" class="account-text-link">Email Support</a>
           </div>
         </div>
       </div>

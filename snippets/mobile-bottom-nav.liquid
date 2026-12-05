@@ -18,12 +18,11 @@
     </div>
   </a>
 
-  <button class="mobile-bottom-nav__item" id="mobileNavCart">
-    {% render 'icon-svg', icon: 'cart' %}
-    <span>{{ 'header.cart' | t }}</span>
-    <span class="mobile-bottom-nav__badge" id="mobileCartBadge"{% if cart.item_count == 0 %} style="opacity: 0;"{% else %} style="opacity: 1;"{% endif %}>{{ cart.item_count }}</span>
-  </button>
-  <a href="{{ routes.account_url }}" class="mobile-bottom-nav__item">
+  <a href="/apps/wishlist" class="mobile-bottom-nav__item{% if request.path == '/apps/wishlist' %} is-active{% endif %}" id="mobileNavWishlist">
+    {% render 'icon-svg', icon: 'heart' %}
+    <span>{{ 'header.wishlist' | t | default: 'Wishlist' }}</span>
+  </a>
+  <a href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url | default: routes.account_url }}{% endif %}" class="mobile-bottom-nav__item{% if template.name == 'account' or template.name == 'addresses' or template.name == 'order' %} is-active{% endif %}">
     {% render 'icon-svg', icon: 'user' %}
     <span>Account</span>
   </a>
