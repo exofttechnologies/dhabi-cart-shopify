@@ -2,76 +2,265 @@
   Renders the mobile navigation drawer.
 {% endcomment %}
 
-<div class="cart-overlay" id="mobileOverlay"></div>
-<div class="mobile-menu" id="mobileMenu">
+<div class="cart-overlay mobile-overlay" id="mobileOverlay" aria-hidden="true"></div>
+<div
+  class="mobile-menu"
+  id="mobileMenu"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Mobile navigation"
+  aria-hidden="true"
+  tabindex="-1"
+  inert
+>
   <div class="mobile-menu__header">
-    {%- if settings.logo_dark != blank -%}
-      <img src="{{ settings.logo_dark | image_url: width: 300 }}" alt="{{ shop.name | escape }}" width="{{ settings.logo_dark.width }}" height="{{ settings.logo_dark.height }}" loading="lazy">
-    {%- else -%}
-      <strong style="font-size: 1.1rem; color: var(--navy);">{{ shop.name }}</strong>
-    {%- endif -%}
-    <button class="cart-drawer__close" id="mobileMenuClose" aria-label="{{ 'accessibility.close' | t }}">
+    <a href="{{ routes.root_url }}" class="mobile-menu__logo" aria-label="{{ shop.name | escape }}">
+      {%- if settings.logo_dark != blank -%}
+        <img
+          src="{{ settings.logo_dark | image_url: width: 320 }}"
+          alt="{{ shop.name | escape }}"
+          width="{{ settings.logo_dark.width }}"
+          height="{{ settings.logo_dark.height }}"
+          loading="lazy"
+        >
+      {%- else -%}
+        <span class="mobile-menu__brand">{{ shop.name }}</span>
+      {%- endif -%}
+    </a>
+    <button type="button" class="mobile-menu__close" id="mobileMenuClose" aria-label="{{ 'accessibility.close' | t }}">
       {% render 'icon-svg', icon: 'close' %}
     </button>
   </div>
-  <div class="mobile-menu__links">
+
+  <nav class="mobile-menu__links" aria-label="Mobile navigation">
     {%- assign primary_menu = menu | default: section.settings.menu -%}
     {%- assign secondary_menu = category_menu | default: section.settings.category_menu -%}
     {%- assign primary_links = primary_menu.links | default: linklists[primary_menu].links -%}
     {%- assign secondary_links = secondary_menu.links | default: linklists[secondary_menu].links -%}
+
+    {%- assign secondary_is_full_nav = false -%}
+    {%- if secondary_links != blank and secondary_links.size > 0 -%}
+      {%- for slink in secondary_links -%}
+        {%- assign slink_title_down = slink.title | downcase | strip -%}
+        {%- if slink_title_down == 'home' or slink_title_down == 'wishlist' or slink_title_down == 'contact' or slink_title_down == 'contact us' -%}
+          {%- assign secondary_is_full_nav = true -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+
     {%- assign configured_links = primary_links -%}
     {%- if configured_links == blank or configured_links.size == 0 -%}
-      {%- assign configured_links = secondary_links -%}
+      {%- if secondary_is_full_nav -%}
+        {%- assign configured_links = secondary_links -%}
+      {%- endif -%}
     {%- endif -%}
+
+    {%- assign shop_fallback_links = blank -%}
+    {%- unless secondary_is_full_nav and primary_links == blank -%}
+      {%- if secondary_links != blank and secondary_links.size > 0 -%}
+        {%- assign shop_fallback_links = secondary_links -%}
+      {%- endif -%}
+    {%- endunless -%}
+    {%- if shop_fallback_links == blank or shop_fallback_links.size == 0 -%}
+      {%- if linklists['categories'].links != blank and linklists['categories'].links.size > 0 -%}
+        {%- assign shop_fallback_links = linklists['categories'].links -%}
+      {%- elsif linklists['category-menu'].links != blank and linklists['category-menu'].links.size > 0 -%}
+        {%- assign shop_fallback_links = linklists['category-menu'].links -%}
+      {%- elsif linklists['shop'].links != blank and linklists['shop'].links.size > 0 -%}
+        {%- assign shop_fallback_links = linklists['shop'].links -%}
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- assign has_store_collections = false -%}
+    {%- for col in collections -%}
+      {%- if col.handle != 'frontpage' and col.handle != 'all' -%}
+        {%- assign has_store_collections = true -%}
+        {%- break -%}
+      {%- endif -%}
+    {%- endfor -%}
+
     {%- assign account_url = routes.account_url -%}
     {%- assign account_url_down = account_url | downcase -%}
     {%- assign wishlist_url = '/apps/wishlist' -%}
     {%- assign wishlist_url_down = wishlist_url | downcase -%}
     {%- assign contact_url = pages['contact'].url | default: '/pages/contact' -%}
     {%- assign contact_url_down = contact_url | downcase -%}
+    {%- assign all_products_url = routes.all_products_collection_url -%}
+    {%- assign all_products_url_down = all_products_url | downcase -%}
     {%- assign shop_url_down = shop.url | downcase -%}
+    {%- assign shop_all_label = 'collections.all' | t | default: 'All Products' -%}
     {%- assign has_wishlist_link = false -%}
     {%- assign has_account_link = false -%}
     {%- assign has_contact_link = false -%}
 
-    {%- if configured_links != blank and configured_links.size > 0 -%}
-      {%- for link in configured_links -%}
-        {%- assign link_title_down = link.title | downcase | strip -%}
-        {%- assign link_url_down = link.url | downcase | strip | remove: shop_url_down | split: '?' | first | split: '#' | first -%}
-        {%- if link_url_down == wishlist_url_down or link_url_down == '/apps/wishlist/' or link_title_down == 'wishlist' -%}
-          {%- unless has_wishlist_link -%}
-            {%- assign has_wishlist_link = true -%}
-            <a href="{{ wishlist_url }}" class="mobile-menu__link mobile-menu__link--with-icon">
-              {% render 'icon-svg', icon: 'heart' %}
-              <span>{{ link.title }}</span>
-            </a>
-          {%- endunless -%}
-        {%- else -%}
-          <a href="{{ link.url }}" class="mobile-menu__link">{{ link.title }}</a>
-        {%- endif -%}
-        {%- if link_url_down == account_url_down or link_url_down == '/account' or link_url_down == '/account/' or link_url_down contains '/account/' or link_url_down contains '/customer_authentication' or link_title_down == 'account' or link_title_down == 'my account' -%}
-          {%- assign has_account_link = true -%}
-        {%- endif -%}
-        {%- if link_url_down == contact_url_down or link_url_down == '/pages/contact' or link_url_down == '/pages/contact/' or link_url_down contains '/pages/contact/' or link_url_down contains '/pages/contact-us' or link_title_down == 'contact' or link_title_down == 'contact us' -%}
-          {%- assign has_contact_link = true -%}
-        {%- endif -%}
-      {%- endfor -%}
-    {%- else -%}
-      <a href="{{ routes.root_url }}" class="mobile-menu__link">Home</a>
-      <a href="{{ routes.all_products_collection_url }}" class="mobile-menu__link">Shop</a>
-    {%- endif -%}
+    {%- capture fallback_shop_items -%}
+      {%- if shop_fallback_links != blank and shop_fallback_links.size > 0 -%}
+        {%- assign has_all_sublink = false -%}
+        {%- for child in shop_fallback_links -%}
+          {%- assign child_title_down = child.title | downcase | strip -%}
+          {%- assign child_url_down = child.url | downcase | strip | remove: shop_url_down | split: '?' | first | split: '#' | first -%}
+          {%- if child_url_down == all_products_url_down or child_url_down == '/collections/all/' or child_title_down == 'all products' or child_title_down == 'shop all' -%}
+            {%- assign has_all_sublink = true -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- unless has_all_sublink -%}
+          <li class="mobile-menu__subitem">
+            <a href="{{ all_products_url }}" class="mobile-menu__sublink">{{ shop_all_label }}</a>
+          </li>
+        {%- endunless -%}
+        {%- for child in shop_fallback_links -%}
+          <li class="mobile-menu__subitem">
+            <a href="{{ child.url }}" class="mobile-menu__sublink">{{ child.title }}</a>
+            {%- if child.links != blank -%}
+              <ul class="mobile-menu__sublist mobile-menu__sublist--nested">
+                {%- for grandchild in child.links -%}
+                  <li class="mobile-menu__subitem">
+                    <a href="{{ grandchild.url }}" class="mobile-menu__sublink">{{ grandchild.title }}</a>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      {%- elsif has_store_collections -%}
+        <li class="mobile-menu__subitem">
+          <a href="{{ all_products_url }}" class="mobile-menu__sublink">{{ shop_all_label }}</a>
+        </li>
+        {%- for col in collections -%}
+          {%- if col.handle != 'frontpage' and col.handle != 'all' -%}
+            <li class="mobile-menu__subitem">
+              <a href="{{ col.url }}" class="mobile-menu__sublink">{{ col.title }}</a>
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- else -%}
+        <li class="mobile-menu__subitem">
+          <a href="{{ all_products_url }}" class="mobile-menu__sublink">{{ shop_all_label }}</a>
+        </li>
+      {%- endif -%}
+    {%- endcapture -%}
 
-    {%- unless has_wishlist_link -%}
-      <a href="{{ wishlist_url }}" class="mobile-menu__link mobile-menu__link--with-icon">
-        {% render 'icon-svg', icon: 'heart' %}
-        <span>{{ 'header.wishlist' | t | default: 'Wishlist' }}</span>
-      </a>
-    {%- endunless -%}
-    {%- unless has_account_link -%}
-      <a href="{{ account_url }}" class="mobile-menu__link">Account</a>
-    {%- endunless -%}
-    {%- unless has_contact_link -%}
-      <a href="{{ contact_url }}" class="mobile-menu__link">Contact Us</a>
-    {%- endunless -%}
-  </div>
+    <ul class="mobile-menu__list">
+      {%- if configured_links != blank and configured_links.size > 0 -%}
+        {%- for link in configured_links -%}
+          {%- assign link_title_down = link.title | downcase | strip -%}
+          {%- assign link_url_down = link.url | downcase | strip | remove: shop_url_down | split: '?' | first | split: '#' | first -%}
+          {%- assign is_shop_link = false -%}
+          {%- if link_title_down == 'shop' or link_url_down == all_products_url_down or link_url_down == '/collections/all/' or link_url_down == '/collections' or link_url_down == '/collections/' -%}
+            {%- assign is_shop_link = true -%}
+          {%- endif -%}
+
+          {%- if link_url_down == wishlist_url_down or link_url_down == '/apps/wishlist/' or link_title_down == 'wishlist' -%}
+            {%- unless has_wishlist_link -%}
+              {%- assign has_wishlist_link = true -%}
+              <li class="mobile-menu__item">
+                <a href="{{ wishlist_url }}" class="mobile-menu__link">{{ link.title }}</a>
+              </li>
+            {%- endunless -%}
+          {%- elsif link.links != blank or is_shop_link -%}
+            {%- assign submenu_id = 'mobileSubmenu-' | append: forloop.index -%}
+            <li class="mobile-menu__item mobile-menu__item--has-children" data-mobile-accordion>
+              <button
+                type="button"
+                class="mobile-menu__link mobile-menu__toggle"
+                aria-expanded="false"
+                aria-controls="{{ submenu_id }}"
+              >
+                <span>{{ link.title }}</span>
+                <span class="mobile-menu__chevron" aria-hidden="true">{% render 'icon-svg', icon: 'chevron-down' %}</span>
+              </button>
+              <div class="mobile-menu__submenu-wrap" id="{{ submenu_id }}" data-mobile-submenu aria-hidden="true">
+                <div class="mobile-menu__submenu-inner">
+                  <ul class="mobile-menu__sublist">
+                    {%- if link.links != blank -%}
+                      {%- if is_shop_link and link_url_down != '#' and link_url_down != blank -%}
+                        {%- assign has_link_self = false -%}
+                        {%- for child in link.links -%}
+                          {%- assign child_title_down = child.title | downcase | strip -%}
+                          {%- assign child_url_down = child.url | downcase | strip | remove: shop_url_down | split: '?' | first | split: '#' | first -%}
+                          {%- if child_url_down == link_url_down or child_url_down == all_products_url_down or child_title_down == 'all products' or child_title_down == 'shop all' -%}
+                            {%- assign has_link_self = true -%}
+                          {%- endif -%}
+                        {%- endfor -%}
+                        {%- unless has_link_self -%}
+                          <li class="mobile-menu__subitem">
+                            <a href="{{ link.url }}" class="mobile-menu__sublink">{{ shop_all_label }}</a>
+                          </li>
+                        {%- endunless -%}
+                      {%- endif -%}
+                      {%- for child in link.links -%}
+                        <li class="mobile-menu__subitem">
+                          <a href="{{ child.url }}" class="mobile-menu__sublink">{{ child.title }}</a>
+                          {%- if child.links != blank -%}
+                            <ul class="mobile-menu__sublist mobile-menu__sublist--nested">
+                              {%- for grandchild in child.links -%}
+                                <li class="mobile-menu__subitem">
+                                  <a href="{{ grandchild.url }}" class="mobile-menu__sublink">{{ grandchild.title }}</a>
+                                </li>
+                              {%- endfor -%}
+                            </ul>
+                          {%- endif -%}
+                        </li>
+                      {%- endfor -%}
+                    {%- else -%}
+                      {{ fallback_shop_items }}
+                    {%- endif -%}
+                  </ul>
+                </div>
+              </div>
+            </li>
+          {%- else -%}
+            <li class="mobile-menu__item">
+              <a href="{{ link.url }}" class="mobile-menu__link">{{ link.title }}</a>
+            </li>
+          {%- endif -%}
+
+          {%- if link_url_down == account_url_down or link_url_down == '/account' or link_url_down == '/account/' or link_url_down contains '/account/' or link_url_down contains '/customer_authentication' or link_title_down == 'account' or link_title_down == 'my account' -%}
+            {%- assign has_account_link = true -%}
+          {%- endif -%}
+          {%- if link_url_down == contact_url_down or link_url_down == '/pages/contact' or link_url_down == '/pages/contact/' or link_url_down contains '/pages/contact/' or link_url_down contains '/pages/contact-us' or link_title_down == 'contact' or link_title_down == 'contact us' -%}
+            {%- assign has_contact_link = true -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- else -%}
+        <li class="mobile-menu__item">
+          <a href="{{ routes.root_url }}" class="mobile-menu__link">Home</a>
+        </li>
+        <li class="mobile-menu__item mobile-menu__item--has-children" data-mobile-accordion>
+          <button
+            type="button"
+            class="mobile-menu__link mobile-menu__toggle"
+            aria-expanded="false"
+            aria-controls="mobileSubmenu-shop"
+          >
+            <span>Shop</span>
+            <span class="mobile-menu__chevron" aria-hidden="true">{% render 'icon-svg', icon: 'chevron-down' %}</span>
+          </button>
+          <div class="mobile-menu__submenu-wrap" id="mobileSubmenu-shop" data-mobile-submenu aria-hidden="true">
+            <div class="mobile-menu__submenu-inner">
+              <ul class="mobile-menu__sublist">
+                {{ fallback_shop_items }}
+              </ul>
+            </div>
+          </div>
+        </li>
+      {%- endif -%}
+
+      {%- unless has_wishlist_link -%}
+        <li class="mobile-menu__item">
+          <a href="{{ wishlist_url }}" class="mobile-menu__link">{{ 'header.wishlist' | t | default: 'Wishlist' }}</a>
+        </li>
+      {%- endunless -%}
+      {%- unless has_account_link -%}
+        <li class="mobile-menu__item">
+          <a href="{{ account_url }}" class="mobile-menu__link">Account</a>
+        </li>
+      {%- endunless -%}
+      {%- unless has_contact_link -%}
+        <li class="mobile-menu__item">
+          <a href="{{ contact_url }}" class="mobile-menu__link">Contact Us</a>
+        </li>
+      {%- endunless -%}
+    </ul>
+  </nav>
 </div>

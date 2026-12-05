@@ -40,37 +40,180 @@ window.unlockBodyScroll = function(force = false) {
 /* ==============================================
    MOBILE MENU & BOTTOM NAV
    ============================================== */
-function initMobileMenu() {
-  const toggleBtn = document.getElementById('mobileMenuBtn');
-  const catBtn = document.getElementById('mobileNavCat');
-  const menu = document.getElementById('mobileMenu');
-  const overlay = document.getElementById('mobileOverlay');
-  const closeBtn = document.getElementById('mobileMenuClose');
+function initMobileMenu(root = document) {
+  const scope = root && root.querySelector ? root : document;
+  const toggleBtn = scope.querySelector('#mobileMenuBtn') || document.getElementById('mobileMenuBtn');
+  const catBtn = scope.querySelector('#mobileNavCat') || document.getElementById('mobileNavCat');
+  const menu = scope.querySelector('#mobileMenu') || document.getElementById('mobileMenu');
+  const overlay = scope.querySelector('#mobileOverlay') || document.getElementById('mobileOverlay');
+  const closeBtn = scope.querySelector('#mobileMenuClose') || document.getElementById('mobileMenuClose');
 
-  const openMenu = () => {
-    if (!menu || !overlay || menu.classList.contains('is-open')) return;
-    menu.classList.add('is-open');
-    overlay.classList.add('is-open');
-    window.lockBodyScroll();
+  if (!menu || !overlay || menu.dataset.mobileMenuInitialized === 'true') return;
+  menu.dataset.mobileMenuInitialized = 'true';
+
+  const triggers = [toggleBtn, catBtn].filter(Boolean);
+  const accordions = Array.from(menu.querySelectorAll('[data-mobile-accordion]'));
+  const linksWrap = menu.querySelector('.mobile-menu__links');
+  let lastTrigger = null;
+
+  const setDrawerInert = (isInert) => {
+    menu.inert = isInert;
+    if (isInert) menu.setAttribute('inert', '');
+    else menu.removeAttribute('inert');
   };
 
-  const closeMenu = () => {
-    if (!menu || !overlay || !menu.classList.contains('is-open')) return;
+  const setTriggerState = (expanded) => {
+    const state = expanded ? 'true' : 'false';
+    triggers.forEach((btn) => {
+      btn.setAttribute('aria-controls', 'mobileMenu');
+      btn.setAttribute('aria-expanded', state);
+    });
+  };
+
+  const setAccordionState = (item, expanded) => {
+    const btn = item.querySelector('.mobile-menu__toggle');
+    const panel = item.querySelector('[data-mobile-submenu]');
+    if (!btn || !panel) return;
+    item.classList.toggle('is-expanded', expanded);
+    btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    panel.setAttribute('aria-hidden', expanded ? 'false' : 'true');
+    panel.querySelectorAll('a, button').forEach((node) => {
+      if (expanded) node.removeAttribute('tabindex');
+      else node.setAttribute('tabindex', '-1');
+    });
+  };
+
+  const collapseAllAccordions = () => {
+    accordions.forEach((item) => setAccordionState(item, false));
+  };
+
+  const isInsideHiddenSubmenu = (el) => {
+    let cur = el.parentElement;
+    while (cur && cur !== menu) {
+      if (cur.dataset && cur.dataset.mobileSubmenu !== undefined && cur.getAttribute('aria-hidden') === 'true') {
+        return true;
+      }
+      cur = cur.parentElement;
+    }
+    return false;
+  };
+
+  const getFocusableElements = () => {
+    return Array.from(menu.querySelectorAll('a, button')).filter((el) => {
+      if (el.disabled) return false;
+      if (el.tagName === 'A' && !el.getAttribute('href')) return false;
+      if (el.getAttribute('tabindex') === '-1') return false;
+      return !isInsideHiddenSubmenu(el);
+    });
+  };
+
+  const openMenu = (triggerEl) => {
+    if (menu.classList.contains('is-open')) return;
+    lastTrigger = triggerEl || document.activeElement || toggleBtn;
+    setDrawerInert(false);
+    menu.classList.add('is-open');
+    overlay.classList.add('is-open');
+    menu.setAttribute('aria-hidden', 'false');
+    overlay.setAttribute('aria-hidden', 'false');
+    setTriggerState(true);
+    window.lockBodyScroll();
+
+    const focusTarget = closeBtn || getFocusableElements()[0] || menu;
+    if (focusTarget && typeof focusTarget.focus === 'function') {
+      const moveFocus = () => {
+        if (menu.classList.contains('is-open') && !menu.inert) {
+          focusTarget.focus();
+        }
+      };
+      if (typeof window.requestAnimationFrame === 'function') {
+        window.requestAnimationFrame(moveFocus);
+      } else {
+        moveFocus();
+      }
+    }
+  };
+
+  const closeMenu = ({ restoreFocus = true } = {}) => {
+    if (!menu.classList.contains('is-open')) return;
+
+    const restoreTarget = (lastTrigger && document.contains(lastTrigger))
+      ? lastTrigger
+      : (toggleBtn && document.contains(toggleBtn) ? toggleBtn : null);
+    if (restoreFocus && restoreTarget && typeof restoreTarget.focus === 'function') {
+      restoreTarget.focus();
+    } else if (menu.contains(document.activeElement) && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
+    lastTrigger = null;
+
     menu.classList.remove('is-open');
     overlay.classList.remove('is-open');
+    collapseAllAccordions();
+    if (linksWrap) linksWrap.scrollTop = 0;
+    setTriggerState(false);
+    menu.setAttribute('aria-hidden', 'true');
+    overlay.setAttribute('aria-hidden', 'true');
+    setDrawerInert(true);
     window.unlockBodyScroll();
   };
 
-  if (toggleBtn) toggleBtn.addEventListener('click', openMenu);
-  if (catBtn) catBtn.addEventListener('click', openMenu);
-  if (closeBtn) closeBtn.addEventListener('click', closeMenu);
-  if (menu) {
-    menu.querySelectorAll('.mobile-menu__link').forEach(link => {
-      link.addEventListener('click', closeMenu);
+  setTriggerState(false);
+  collapseAllAccordions();
+  menu.setAttribute('aria-hidden', 'true');
+  overlay.setAttribute('aria-hidden', 'true');
+  setDrawerInert(true);
+  if (
+    document.body.classList.contains('is-scroll-locked') &&
+    !document.querySelector('.mobile-menu.is-open, .cart-drawer.is-open')
+  ) {
+    window.unlockBodyScroll(true);
+  }
+
+  menu._mobileMenuOpen = openMenu;
+
+  if (toggleBtn && toggleBtn.dataset.mobileTriggerBound !== 'true') {
+    toggleBtn.dataset.mobileTriggerBound = 'true';
+    toggleBtn.addEventListener('click', () => {
+      const activeMenu = document.getElementById('mobileMenu');
+      if (activeMenu && typeof activeMenu._mobileMenuOpen === 'function') {
+        activeMenu._mobileMenuOpen(toggleBtn);
+      }
     });
   }
-  if (overlay) overlay.addEventListener('click', () => {
-    closeMenu();
+  if (catBtn && catBtn.dataset.mobileTriggerBound !== 'true') {
+    catBtn.dataset.mobileTriggerBound = 'true';
+    catBtn.addEventListener('click', () => {
+      const activeMenu = document.getElementById('mobileMenu');
+      if (activeMenu && typeof activeMenu._mobileMenuOpen === 'function') {
+        activeMenu._mobileMenuOpen(catBtn);
+      }
+    });
+  }
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => closeMenu({ restoreFocus: true }));
+  }
+
+  accordions.forEach((item) => {
+    const btn = item.querySelector('.mobile-menu__toggle');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+      setAccordionState(item, !isExpanded);
+    });
+  });
+
+  menu.querySelectorAll('a').forEach((link) => {
+    if (
+      link.classList.contains('mobile-menu__link') ||
+      link.classList.contains('mobile-menu__sublink') ||
+      link.classList.contains('mobile-menu__logo')
+    ) {
+      link.addEventListener('click', () => closeMenu({ restoreFocus: false }));
+    }
+  });
+
+  overlay.addEventListener('click', () => {
+    closeMenu({ restoreFocus: true });
     // Also close cart if open
     const cartDrawer = document.getElementById('cartDrawer');
     const cartOverlay = document.getElementById('cartOverlay');
@@ -80,6 +223,42 @@ function initMobileMenu() {
       window.unlockBodyScroll(true);
     }
   });
+
+  menu._mobileMenuKeydown = (e) => {
+    if (!menu.classList.contains('is-open')) return;
+    if (e.key === 'Escape') {
+      if (typeof e.preventDefault === 'function') e.preventDefault();
+      closeMenu({ restoreFocus: true });
+      return;
+    }
+    if (e.key === 'Tab') {
+      const focusable = getFocusableElements();
+      if (focusable.length === 0) {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && (active === menu || active === first || !menu.contains(active))) {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (typeof last.focus === 'function') last.focus();
+      } else if (!e.shiftKey && (active === menu || active === last || !menu.contains(active))) {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (typeof first.focus === 'function') first.focus();
+      }
+    }
+  };
+
+  if (!window.__mobileMenuKeydownBound) {
+    window.__mobileMenuKeydownBound = true;
+    document.addEventListener('keydown', (e) => {
+      const activeMenu = document.getElementById('mobileMenu');
+      if (activeMenu && typeof activeMenu._mobileMenuKeydown === 'function') {
+        activeMenu._mobileMenuKeydown(e);
+      }
+    });
+  }
 }
 
 /* ==============================================
@@ -291,8 +470,12 @@ function initHeroCarousel(root = document) {
 }
 
 document.addEventListener('shopify:section:load', (event) => {
-  if (event && event.target && event.target.querySelector && event.target.querySelector('#heroCarousel')) {
+  if (!event || !event.target || !event.target.querySelector) return;
+  if (event.target.querySelector('#heroCarousel')) {
     initHeroCarousel(event.target);
+  }
+  if (event.target.querySelector('#mobileMenu')) {
+    initMobileMenu(event.target);
   }
 });
 
