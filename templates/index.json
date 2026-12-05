@@ -83,7 +83,7 @@
           "type": "category",
           "settings": {
             "image": "shopify://shop_images/EcoWoltt_300_Carbon-Fibre_Car_Charger.png",
-            "label": "Category",
+            "label": "Car Adapter",
             "link": ""
           }
         },
@@ -91,7 +91,7 @@
           "type": "category",
           "settings": {
             "image": "shopify://shop_images/ecoWoltt_200_20WChargerandCable.png",
-            "label": "Category",
+            "label": "Home Charger",
             "link": ""
           }
         }
