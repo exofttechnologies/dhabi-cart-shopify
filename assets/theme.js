@@ -102,13 +102,36 @@ function initHeroCarousel(root = document) {
   const prev = carousel.querySelector('#heroPrev');
   const next = carousel.querySelector('#heroNext');
   const dots = carousel.querySelectorAll('.hero__dot');
-  const slides = carousel.querySelectorAll('.hero__slide');
-  const slideCount = dots.length || slides.length;
+  const realSlides = track
+    ? Array.from(track.querySelectorAll('.hero__slide')).filter((s) => s.dataset.heroClone !== 'true')
+    : [];
+  const slideCount = realSlides.length;
 
   if (!track || slideCount <= 1) return;
 
+  // Clone boundary slides so last-to-first wraparound continues animating right-to-left.
+  const makeSlideClone = (slide) => {
+    const clone = slide.cloneNode(true);
+    clone.removeAttribute('id');
+    clone.dataset.heroClone = 'true';
+    clone.setAttribute('aria-hidden', 'true');
+    clone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+    clone.querySelectorAll('a, button, [tabindex]').forEach((el) => {
+      el.setAttribute('tabindex', '-1');
+    });
+    clone.querySelectorAll('img').forEach((img) => {
+      img.setAttribute('loading', 'eager');
+    });
+    return clone;
+  };
+
+  track.insertBefore(makeSlideClone(realSlides[slideCount - 1]), realSlides[0]);
+  track.appendChild(makeSlideClone(realSlides[0]));
+
   let currentIdx = 0;
+  let trackIdx = 1;
   let isHovered = false;
+  let snapTimer = null;
   const isAutoplay = carousel.dataset.autoplay === 'true';
   const interval = parseInt(carousel.dataset.interval, 10) || 5000;
   const motionQuery = typeof window.matchMedia === 'function'
@@ -124,14 +147,74 @@ function initHeroCarousel(root = document) {
     }
   };
 
-  const goToSlide = (idx) => {
-    currentIdx = ((idx % slideCount) + slideCount) % slideCount;
-    track.style.transform = `translateX(-${currentIdx * 100}%)`;
+  const clearSnapTimer = () => {
+    if (snapTimer) {
+      clearTimeout(snapTimer);
+      snapTimer = null;
+    }
+  };
+
+  const updateDots = (logicalIdx) => {
     dots.forEach((d, i) => {
-      const active = i === currentIdx;
+      const active = i === logicalIdx;
       d.classList.toggle('is-active', active);
       d.setAttribute('aria-current', active ? 'true' : 'false');
     });
+  };
+
+  const applyTrackPosition = (targetTrackIdx, instant) => {
+    trackIdx = targetTrackIdx;
+    const transform = trackIdx === 0 ? 'translateX(0%)' : `translateX(-${trackIdx * 100}%)`;
+    if (instant || isReducedMotion()) {
+      track.classList.add('is-instant');
+      track.style.transform = transform;
+      void track.offsetWidth;
+      track.classList.remove('is-instant');
+      void track.offsetWidth;
+      return;
+    }
+    track.classList.remove('is-instant');
+    track.style.transform = transform;
+  };
+
+  const normalizeBoundary = () => {
+    clearSnapTimer();
+    if (!document.contains(carousel)) return;
+    if (trackIdx > slideCount) {
+      applyTrackPosition(1, true);
+    } else if (trackIdx < 1) {
+      applyTrackPosition(slideCount, true);
+    }
+  };
+
+  const scheduleBoundarySnap = (targetTrackIdx) => {
+    if (isReducedMotion()) return;
+    if (targetTrackIdx === 0 || targetTrackIdx === slideCount + 1) {
+      snapTimer = setTimeout(normalizeBoundary, 700);
+    }
+  };
+
+  const stepSlide = (delta) => {
+    normalizeBoundary();
+    const step = delta < 0 ? -1 : 1;
+    currentIdx = ((currentIdx + step) % slideCount + slideCount) % slideCount;
+    updateDots(currentIdx);
+
+    if (isReducedMotion()) {
+      applyTrackPosition(currentIdx + 1, true);
+      return;
+    }
+
+    const nextTrackIdx = trackIdx + step;
+    applyTrackPosition(nextTrackIdx, false);
+    scheduleBoundarySnap(nextTrackIdx);
+  };
+
+  const goToSlide = (idx) => {
+    normalizeBoundary();
+    currentIdx = ((idx % slideCount) + slideCount) % slideCount;
+    updateDots(currentIdx);
+    applyTrackPosition(currentIdx + 1, isReducedMotion());
   };
 
   const startAutoplay = () => {
@@ -142,19 +225,24 @@ function initHeroCarousel(root = document) {
         stopAutoplay();
         return;
       }
-      goToSlide(currentIdx + 1);
+      stepSlide(1);
     }, interval);
   };
 
+  track.addEventListener('transitionend', (e) => {
+    if (!e || e.target !== track || (e.propertyName && e.propertyName !== 'transform')) return;
+    normalizeBoundary();
+  });
+
   if (prev) {
     prev.addEventListener('click', () => {
-      goToSlide(currentIdx - 1);
+      stepSlide(-1);
       startAutoplay();
     });
   }
   if (next) {
     next.addEventListener('click', () => {
-      goToSlide(currentIdx + 1);
+      stepSlide(1);
       startAutoplay();
     });
   }
@@ -191,12 +279,14 @@ function initHeroCarousel(root = document) {
 
   if (motionQuery && typeof motionQuery.addEventListener === 'function') {
     motionQuery.addEventListener('change', () => {
+      normalizeBoundary();
       if (isReducedMotion()) stopAutoplay();
       else startAutoplay();
     });
   }
 
-  goToSlide(0);
+  updateDots(0);
+  applyTrackPosition(1, true);
   startAutoplay();
 }
 
