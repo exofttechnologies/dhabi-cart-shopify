@@ -1732,6 +1732,10 @@ body.is-scroll-locked {
   width: 100%;
   max-width: 420px;
 }
+.pdp-gallery-stage {
+  position: relative;
+  width: 100%;
+}
 .pdp-main-image-card {
   background: #ECEEF0;
   border-radius: 16px;
@@ -1764,6 +1768,108 @@ body.is-scroll-locked {
 /* Hide Heartify's separate inline PDP button below Add to Cart while keeping .hfy-gallery-heart active */
 .hfy-block[data-hfy-auto-main] {
   display: none !important;
+}
+
+/* PDP Share Button (beside top-right .hfy-gallery-heart) & Fallback Menu */
+.pdp-share {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 6;
+}
+.pdp-gallery-stage:has(.hfy-gallery-heart) .pdp-share {
+  right: 58px;
+}
+.pdp-share-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--navy, #1B2B5E);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.pdp-share-btn:hover {
+  background: #FFFFFF;
+  transform: scale(1.06);
+  box-shadow: 0 3px 10px rgba(27, 43, 94, 0.18);
+}
+.pdp-share-btn:focus-visible {
+  outline: 2px solid var(--navy, #1B2B5E);
+  outline-offset: 2px;
+}
+.pdp-share-btn svg {
+  width: 19px;
+  height: 19px;
+  pointer-events: none;
+}
+.pdp-share-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 205px;
+  max-width: calc(100vw - 32px);
+  padding: 6px;
+  background: var(--white, #FFFFFF);
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(10, 19, 48, 0.16);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pdp-share-menu[hidden] {
+  display: none;
+}
+.pdp-share-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--navy, #1B2B5E);
+  text-align: left;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.pdp-share-option:hover {
+  background: #F1F3F8;
+}
+
+.pdp-share-option:focus-visible {
+  background: #F1F3F8;
+  outline: 2px solid var(--navy, #1B2B5E);
+  outline-offset: -2px;
+}
+.pdp-share-option__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.pdp-share-option.is-copied {
+  background: #ECFDF5;
+  color: #059669;
+}
+
+.pdp-share-option.is-copy-error {
+  background: #FEF2F2;
+  color: #B91C1C;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pdp-share-btn,
+  .pdp-share-option {
+    transition: none;
+  }
 }
 
 .pdp-thumbs-row {
@@ -2861,6 +2967,17 @@ body.is-scroll-locked {
   }
   .pdp-main-image-card .hfy-gallery-heart[data-pos="right"] {
     right: 8px;
+  }
+  .pdp-share {
+    top: 8px;
+    right: 8px;
+  }
+  .pdp-gallery-stage:has(.hfy-gallery-heart) .pdp-share {
+    right: 54px;
+  }
+  .pdp-share-btn {
+    width: 38px;
+    height: 38px;
   }
   .pdp-thumb-item {
     height: 52px;

@@ -59,7 +59,10 @@
     "related_products": "You May Also Like",
     "free_express_delivery": "Free Express Delivery across UAE",
     "order_today_get_by": "Order today, get it by",
-    "sale": "SALE"
+    "sale": "SALE",
+    "copy_link": "Copy link",
+    "link_copied": "Link copied!",
+    "copy_failed": "Unable to copy link. Please try again."
   },
   "cart": {
     "title": "Shopping Cart",

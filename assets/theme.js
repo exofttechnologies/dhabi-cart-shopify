@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initVariantSwatches();
   initCustomerAuth();
   initCustomerAddresses();
+  initProductShare();
 });
 
 /* ==============================================
@@ -485,6 +486,9 @@ document.addEventListener('shopify:section:load', (event) => {
   if (event.target.querySelector('[data-address-edit-toggle], [data-address-country], [data-address-delete-form]')) {
     initCustomerAddresses(event.target);
   }
+  if (event.target.querySelector('[data-pdp-share]')) {
+    initProductShare(event.target);
+  }
 });
 
 /* ==============================================
@@ -817,4 +821,250 @@ function initCustomerAddresses(root = document) {
       }
     });
   });
+}
+
+/* ==============================================
+   PRODUCT PAGE SHARE (Web Share API + Fallback)
+   ============================================== */
+let pdpShareMenuIdCounter = 0;
+
+function initProductShare(root = document) {
+  const scope = root && root.querySelectorAll ? root : document;
+
+  const isMobileWebShareSupported = (shareData) => {
+    if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') return false;
+    const coarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+    const mobileUa = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
+    if (!coarse && !mobileUa) return false;
+    if (typeof navigator.canShare === 'function') {
+      try {
+        return navigator.canShare(shareData);
+      } catch (e) {
+        return false;
+      }
+    }
+    return true;
+  };
+
+  const copyTextWithFallback = async (text) => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {
+        // Fall through to legacy textarea selection copy when clipboard permission is unavailable.
+      }
+    }
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      if (typeof textarea.select === 'function') textarea.select();
+      if (typeof textarea.setSelectionRange === 'function') textarea.setSelectionRange(0, text.length);
+      const copied = typeof document.execCommand === 'function' && document.execCommand('copy');
+      if (textarea.parentNode) textarea.parentNode.removeChild(textarea);
+      return Boolean(copied);
+    } catch (e) {
+      return false;
+    }
+  };
+
+  const ensureUniqueMenuId = (menuEl, btnEl) => {
+    const baseId = (menuEl.id || 'pdpShareMenu').trim() || 'pdpShareMenu';
+    const currentId = menuEl.id ? menuEl.id.trim() : '';
+    const byId = currentId && typeof document.getElementById === 'function' ? document.getElementById(currentId) : null;
+    const sameMenuIds = currentId
+      ? Array.from(document.querySelectorAll('[data-share-menu]')).filter((el) => el.id === currentId)
+      : [];
+
+    if (!currentId || (byId && byId !== menuEl) || sameMenuIds.length > 1) {
+      let nextId = '';
+      do {
+        pdpShareMenuIdCounter += 1;
+        nextId = `${baseId}-${pdpShareMenuIdCounter}`;
+      } while (typeof document.getElementById === 'function' && document.getElementById(nextId));
+      menuEl.id = nextId;
+    }
+
+    btnEl.setAttribute('aria-controls', menuEl.id);
+  };
+
+  scope.querySelectorAll('[data-pdp-share]').forEach((container) => {
+    if (container.dataset.shareInitialized === 'true') return;
+
+    const shareBtn = container.querySelector('.pdp-share-btn');
+    const menu = container.querySelector('[data-share-menu]');
+    const copyBtn = container.querySelector('[data-share-copy]');
+    const copyLabelEl = container.querySelector('[data-share-copy-label]');
+    const statusEl = container.querySelector('[data-share-status]');
+    if (!shareBtn || !menu) return;
+
+    container.dataset.shareInitialized = 'true';
+    ensureUniqueMenuId(menu, shareBtn);
+
+    const getShareData = () => {
+      const canonicalEl = document.querySelector('link[rel="canonical"]');
+      const title = (container.dataset.shareTitle || document.title || '').trim();
+      const url = (container.dataset.shareUrl || (canonicalEl && canonicalEl.href) || (window.location && window.location.href) || '').trim();
+      return { title, text: url ? `${title} - ${url}` : title, url };
+    };
+
+    const getMenuItems = () => Array.from(menu.querySelectorAll('.pdp-share-option'));
+    let copyTimer = null;
+
+    const setMenuOpen = (isOpen, { restoreFocus = false, preserveOutsideFocus = false } = {}) => {
+      menu.hidden = !isOpen;
+      shareBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      if (isOpen) {
+        container._pdpShareOpen = true;
+        const first = getMenuItems()[0];
+        if (first && typeof first.focus === 'function') {
+          if (typeof window.requestAnimationFrame === 'function') {
+            window.requestAnimationFrame(() => {
+              if (!menu.hidden) first.focus();
+            });
+          } else {
+            first.focus();
+          }
+        }
+      } else {
+        const activeInsideMenu = !preserveOutsideFocus && typeof document.activeElement !== 'undefined' && menu.contains(document.activeElement);
+        container._pdpShareOpen = false;
+        if ((restoreFocus || activeInsideMenu) && typeof shareBtn.focus === 'function') {
+          shareBtn.focus();
+        }
+      }
+    };
+
+    container._closeShareMenu = (opts) => setMenuOpen(false, opts);
+
+    shareBtn.addEventListener('click', async () => {
+      if (!menu.hidden) {
+        setMenuOpen(false, { restoreFocus: false });
+        return;
+      }
+      const shareData = getShareData();
+      if (isMobileWebShareSupported(shareData)) {
+        try {
+          await navigator.share(shareData);
+          if (statusEl) statusEl.textContent = '';
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      setMenuOpen(true);
+    });
+
+    shareBtn.addEventListener('keydown', (e) => {
+      if (!e || menu.hidden) return;
+      if (e.key === 'ArrowDown') {
+        const items = getMenuItems();
+        if (items.length > 0 && typeof items[0].focus === 'function') {
+          if (typeof e.preventDefault === 'function') e.preventDefault();
+          items[0].focus();
+        }
+      }
+    });
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        const { url } = getShareData();
+        const copied = await copyTextWithFallback(url);
+        const defaultLabel = container.dataset.copyLabel || 'Copy link';
+        const copiedLabel = container.dataset.copiedLabel || 'Link copied!';
+        const copyErrorLabel = container.dataset.copyErrorLabel || 'Unable to copy link. Please try again.';
+
+        if (copyTimer) {
+          clearTimeout(copyTimer);
+          copyTimer = null;
+        }
+        copyBtn.classList.remove('is-copied', 'is-copy-error');
+
+        if (copied) {
+          copyBtn.classList.add('is-copied');
+          if (copyLabelEl) copyLabelEl.textContent = copiedLabel;
+          if (statusEl) statusEl.textContent = copiedLabel;
+          if (typeof window.showToast === 'function') window.showToast(copiedLabel);
+        } else {
+          copyBtn.classList.add('is-copy-error');
+          if (copyLabelEl) copyLabelEl.textContent = copyErrorLabel;
+          if (statusEl) statusEl.textContent = copyErrorLabel;
+        }
+
+        copyTimer = setTimeout(() => {
+          copyBtn.classList.remove('is-copied', 'is-copy-error');
+          if (copyLabelEl) copyLabelEl.textContent = defaultLabel;
+          if (statusEl) statusEl.textContent = '';
+          copyTimer = null;
+        }, 2200);
+      });
+    }
+
+    container.querySelectorAll('[data-share-channel]').forEach((link) => {
+      link.addEventListener('click', () => {
+        setMenuOpen(false, { restoreFocus: false });
+      });
+    });
+
+    menu.addEventListener('keydown', (e) => {
+      if (!e) return;
+      if (e.key === 'Escape') {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (typeof e.stopPropagation === 'function') e.stopPropagation();
+        setMenuOpen(false, { restoreFocus: true });
+        return;
+      }
+      const items = getMenuItems();
+      if (items.length === 0) return;
+      const idx = items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        const next = items[(idx + 1) % items.length];
+        if (next && typeof next.focus === 'function') next.focus();
+      } else if (e.key === 'ArrowUp') {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        const prev = items[idx <= 0 ? items.length - 1 : idx - 1];
+        if (prev && typeof prev.focus === 'function') prev.focus();
+      } else if (e.key === 'Home') {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (typeof items[0].focus === 'function') items[0].focus();
+      } else if (e.key === 'End') {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (typeof items[items.length - 1].focus === 'function') items[items.length - 1].focus();
+      }
+    });
+
+    container.addEventListener('focusout', (e) => {
+      if (!container._pdpShareOpen) return;
+      const nextTarget = e && e.relatedTarget;
+      if (nextTarget && !container.contains(nextTarget)) {
+        setMenuOpen(false, { restoreFocus: false, preserveOutsideFocus: true });
+      }
+    });
+  });
+
+  if (!window.__pdpShareDocBound) {
+    window.__pdpShareDocBound = true;
+    document.addEventListener('click', (e) => {
+      document.querySelectorAll('[data-pdp-share]').forEach((wrap) => {
+        if (wrap._pdpShareOpen && (!e || !e.target || !wrap.contains(e.target))) {
+          wrap._closeShareMenu({ restoreFocus: false });
+        }
+      });
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!e || e.key !== 'Escape') return;
+      document.querySelectorAll('[data-pdp-share]').forEach((wrap) => {
+        if (wrap._pdpShareOpen) {
+          if (typeof e.preventDefault === 'function') e.preventDefault();
+          wrap._closeShareMenu({ restoreFocus: true });
+        }
+      });
+    });
+  }
 }

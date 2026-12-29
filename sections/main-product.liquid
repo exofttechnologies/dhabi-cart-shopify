@@ -1,4 +1,12 @@
 {%- assign current_variant = product.selected_or_first_available_variant -%}
+{%- assign share_title = product.title -%}
+{%- assign share_url = product.url | prepend: request.origin -%}
+{%- if canonical_url != blank -%}
+  {%- assign share_url = canonical_url -%}
+{%- endif -%}
+{%- assign share_encoded_url = share_url | url_param_escape -%}
+{%- assign share_encoded_title = share_title | url_param_escape -%}
+{%- assign share_whatsapp_text = share_title | append: ' - ' | append: share_url | url_param_escape -%}
 
 <section class="pdp-container container section-padded">
   
@@ -31,20 +39,91 @@
     
     {%- comment -%} LEFT COLUMN: GALLERY {%- endcomment -%}
     <div class="pdp-gallery-wrap">
-      <div class="pdp-main-image-card">
-        {%- if product.featured_image != blank -%}
-          <img 
-            id="mainProductImg" 
-            src="{{ product.featured_image | image_url: width: 1000 }}" 
-            alt="{{ product.featured_image.alt | default: product.title | escape }}" 
-            width="{{ product.featured_image.width | default: 800 }}" 
-            height="{{ product.featured_image.height | default: 800 }}"
+      <div class="pdp-gallery-stage">
+        <div class="pdp-main-image-card">
+          {%- if product.featured_image != blank -%}
+            <img
+              id="mainProductImg"
+              src="{{ product.featured_image | image_url: width: 1000 }}"
+              alt="{{ product.featured_image.alt | default: product.title | escape }}"
+              width="{{ product.featured_image.width | default: 800 }}"
+              height="{{ product.featured_image.height | default: 800 }}"
+            >
+          {%- else -%}
+            <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--gray-400); min-height: 280px;">
+              {% render 'icon-svg', icon: 'cart' %}
+            </div>
+          {%- endif -%}
+        </div>
+
+        <div
+          class="pdp-share"
+          data-pdp-share
+          data-share-title="{{ share_title | escape }}"
+          data-share-url="{{ share_url | escape }}"
+          data-copy-label="{{ 'products.copy_link' | t | escape }}"
+          data-copied-label="{{ 'products.link_copied' | t | escape }}"
+          data-copy-error-label="{{ 'products.copy_failed' | t | escape }}"
+        >
+          <button
+            type="button"
+            class="pdp-share-btn"
+            aria-label="{{ 'general.share' | t }} {{ share_title | escape }}"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="pdpShareMenu-{{ section.id }}"
           >
-        {%- else -%}
-          <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--gray-400); min-height: 280px;">
-            {% render 'icon-svg', icon: 'cart' %}
+            {% render 'icon-svg', icon: 'share' %}
+          </button>
+
+          <div
+            class="pdp-share-menu"
+            id="pdpShareMenu-{{ section.id }}"
+            role="menu"
+            aria-label="{{ 'general.share' | t }}"
+            data-share-menu
+            hidden
+          >
+            <button type="button" class="pdp-share-option" role="menuitem" data-share-copy>
+              <span class="pdp-share-option__icon" aria-hidden="true">{% render 'icon-svg', icon: 'copy' %}</span>
+              <span data-share-copy-label>{{ 'products.copy_link' | t }}</span>
+            </button>
+            <a
+              href="https://wa.me/?text={{ share_whatsapp_text }}"
+              class="pdp-share-option"
+              role="menuitem"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-share-channel="whatsapp"
+            >
+              <span class="pdp-share-option__icon" aria-hidden="true">{% render 'icon-svg', icon: 'whatsapp' %}</span>
+              <span>WhatsApp</span>
+            </a>
+            <a
+              href="https://t.me/share/url?url={{ share_encoded_url }}&text={{ share_encoded_title }}"
+              class="pdp-share-option"
+              role="menuitem"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-share-channel="telegram"
+            >
+              <span class="pdp-share-option__icon" aria-hidden="true">{% render 'icon-svg', icon: 'telegram' %}</span>
+              <span>Telegram</span>
+            </a>
+            <a
+              href="https://www.facebook.com/sharer/sharer.php?u={{ share_encoded_url }}&quote={{ share_encoded_title }}"
+              class="pdp-share-option"
+              role="menuitem"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-share-channel="facebook"
+            >
+              <span class="pdp-share-option__icon" aria-hidden="true">{% render 'icon-svg', icon: 'facebook' %}</span>
+              <span>Facebook</span>
+            </a>
           </div>
-        {%- endif -%}
+          <span class="sr-only" aria-live="polite" data-share-status></span>
+        </div>
       </div>
 
       <div class="pdp-thumbs-row">
